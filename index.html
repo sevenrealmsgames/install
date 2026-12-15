@@ -105,7 +105,7 @@ main p{margin:0;color:var(--soft)}.note{margin:30px 0 0;padding:20px 0 0;border-
   <button type="button" class="isle" data-id="redcrag" style="--ink:#ffd29a;--face:Almendra"><img src="isles/redcrag.webp" alt=""><span class="name">Drums<span>of the Red Crag</span><small class="lv"></small></span></button>
   <button type="button" class="isle next" data-id="next" aria-label="Another realm is coming"><img src="isles/next.webp" alt=""><span class="name">?<span class="soon">Another realm is coming</span></span></button>
  </div>
- <div class="turn"><button type="button" class="arrow" id="left" aria-label="Turn to the previous game"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button><p id="hint">Drag to turn the islands, then tap one</p><button type="button" class="arrow" id="right" aria-label="Turn to the next game"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+ <div class="turn"><button type="button" class="arrow" id="left" aria-label="Turn to the previous game"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button><p id="hint">Drag to turn, tap to choose</p><button type="button" class="arrow" id="right" aria-label="Turn to the next game"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
 </div>
 <section class="show" id="show" hidden aria-labelledby="showname">
  <button type="button" class="back" id="back" data-go="title"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3 5 9l6 6"/></svg>All games</button>
@@ -133,15 +133,19 @@ labels();
 
 // ---- turning: where each island stands for an angle, drawn whenever something moves ----
 let turn=0,goal=0,speed=0,raf=0,W=0,H=0;
-const ring=$('ring'),front=()=>((Math.round(-turn/STEP)%N)+N)%N;
+const ring=$('ring'),front=()=>((Math.round(-goal/STEP)%N)+N)%N;   // the island in front, or on its way there
 function size(){W=ring.clientWidth;H=ring.clientHeight;const w=W<700?Math.min(W*.88,H*.66):Math.min(W*.4,H*.88,600);ring.style.setProperty('--w',w+'px');draw()}
 function draw(){const w=parseFloat(ring.style.getPropertyValue('--w'))||300,R=W*(W<700?.46:.37);
- isles.forEach((b,i)=>{const a=turn+i*STEP,z=Math.cos(a),near=(z+1)/2,s=.5+.5*near,x=Math.sin(a)*R,y=(1-near)*-H*(W<700?.13:.1)+(W<700?Math.max(H*.06,(H-w*1.14)*.42):H*.02);
+ // with four or more islands, the one right at the back rises a little, so it can be seen over the one in front.
+ // the island in front always hangs in the middle of the screen, measured from its grass to the tip of its rock (.02 and TIP of its
+ // width); on a very low screen it keeps clear of the heading and the buttons instead
+ const TIP=1.02,mid=Math.max(0,Math.min(H-w*TIP,innerHeight/2-ring.offsetTop-w*(.02+TIP)/2+6));
+ isles.forEach((b,i)=>{const a=turn+i*STEP,z=Math.cos(a),near=(z+1)/2,s=.5+.5*near,x=Math.sin(a)*R,y=(1-near)*-H*(W<700?.08:.035)-Math.max(0,.25-near)*w*1.2+mid;
   b.style.transform=`translate(${W/2+x-w/2}px,${y}px) scale(${s})`;b.style.zIndex=Math.round(near*100);b.style.filter=`brightness(${.55+.45*near})`;
   const lit=near>.92;b.tabIndex=lit?0:-1;b.querySelector('.name').style.opacity=b.classList.contains('next')?1:Math.max(0,(near-.55)/.45);b.querySelector('.lv')&&(b.querySelector('.lv').style.opacity=lit?1:0)})}
-function settle(){cancelAnimationFrame(raf);const tick=()=>{if(held)return;const d=goal-turn;turn+=d*(CALM?1:.2);draw();
+function settle(){cancelAnimationFrame(raf);let then=performance.now();const tick=now=>{if(held!==null)return;const d=goal-turn,k=1-Math.exp(-Math.max(8,now-then)/75);then=now;turn+=d*(CALM?1:k);draw();
   if(Math.abs(d)>.001)raf=requestAnimationFrame(tick);else{turn=goal;draw();quiet()}};raf=requestAnimationFrame(tick)}
-const go=n=>{goal=(Math.round(turn/STEP)-n)*STEP;speed=0;settle()};
+const go=n=>{goal=(Math.round(goal/STEP)-n)*STEP;speed=0;settle()};
 $('left').onclick=()=>go(-1);$('right').onclick=()=>go(1);
 addEventListener('keydown',e=>{if(!$('show').hidden){if(e.key==='Escape')shut();return}if(e.key==='ArrowLeft')go(-1);else if(e.key==='ArrowRight')go(1);else return;e.preventDefault()});
 let held=null,moved=0,lastX=0,lastT=0;
@@ -152,7 +156,7 @@ const letgo=e=>{if(held!==e.pointerId)return;held=null;ring.classList.remove('he
  const b=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.classList&&x.classList.contains('isle'));if(b)choose(b)};
 ring.addEventListener('pointerup',letgo);ring.addEventListener('pointercancel',e=>{if(held===e.pointerId){held=null;ring.classList.remove('held');settle()}});
 ring.addEventListener('click',e=>{const b=e.target.closest('.isle');if(b&&e.detail===0)choose(b)});   // Enter or Space on an island
-function quiet(){const b=isles[front()];$('hint').textContent=b.classList.contains('next')?'Another realm is coming. Turn the islands to choose a game':'Drag to turn the islands, then tap one'}
+function quiet(){const b=isles[front()];$('hint').textContent=b.classList.contains('next')?'Another realm is coming':'Drag to turn, tap to choose'}
 function choose(b){const i=isles.indexOf(b),f=front();if(i!==f){const k=((i-f)%N+N)%N;go(k>N/2?k-N:k);if(b.dataset.id!=='next')setTimeout(()=>open(b.dataset.id),CALM?0:480);return}
  if(b.dataset.id==='next'){b.animate&&!CALM&&b.querySelector('img').animate([{transform:'translateX(0)'},{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'translateX(0)'}],{duration:380});return}open(b.dataset.id)}
 
