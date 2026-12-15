@@ -1,100 +1,188 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="web">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Seven Realms Games: choose your game</title>
-<meta name="description" content="Choose a match-three adventure: Treasures of the Nile or Drums of the Red Crag. Install it on your computer, phone or tablet, or play it in your browser.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Seven Realms: choose your game</title>
+<meta name="description" content="Original match-three adventures by Seven Realms Games. Choose a game and play it in your browser or as an app.">
 <meta name="theme-color" content="#10131f">
-<link rel="icon" href="icon.png">
-<link rel="preload" href="fonts/marcellus-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="icons/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Seven Realms">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-@font-face{font-family:Marcellus;src:url(fonts/marcellus-400.woff2) format("woff2");font-display:swap}
-@font-face{font-family:Almendra;font-weight:700;src:url(fonts/almendra-700.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Marcellus;src:url(fonts/marcellus-400.woff2) format("woff2");font-display:block}
+@font-face{font-family:Almendra;font-weight:700;src:url(fonts/almendra-700.woff2) format("woff2");font-display:block}
 @font-face{font-family:Atkinson;font-weight:400;src:url(fonts/atkinson-hyperlegible-400.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Atkinson;font-weight:700;src:url(fonts/atkinson-hyperlegible-700.woff2) format("woff2");font-display:swap}
-:root{--night:#10131f;--text:#f4efe4;--soft:#c3c2cc;--line:#3a4058;--teeth:26px}
+:root{--night:#10131f;--text:#f4efe4;--soft:#c9c6d6;--line:#3a4058}
 *{box-sizing:border-box}
-body{margin:0;background:var(--night);color:var(--text);font:19px/1.5 Atkinson,system-ui,sans-serif}
-header{padding:22px 20px 18px;text-align:center}
-header p{margin:0;font:400 clamp(17px,1.6vw,21px)/1.2 Marcellus,Georgia,serif;color:var(--soft)}
-h1{margin:4px 0 0;font:400 clamp(32px,4.4vw,54px)/1.1 Marcellus,Georgia,serif;text-wrap:balance}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--night);color:var(--text);font:19px/1.5 Atkinson,system-ui,sans-serif;overflow-x:hidden}
+button,a{font:inherit;touch-action:manipulation}
+:focus-visible{outline:4px solid #fff;outline-offset:3px;border-radius:14px}
+[hidden]{display:none!important}
 
-/* the realms are the page: each with its own scenery, meeting at a jagged seam; the one pointed at widens */
-.realms{display:flex;height:clamp(500px,66vh,720px)}
-.realm{position:relative;flex:5 1 0;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:0 46px 34px;isolation:isolate;transition:flex-grow .45s cubic-bezier(.2,.8,.3,1)}
-.realm+.realm{margin-left:calc(var(--teeth)*-1);clip-path:polygon(60% 0,100% 0,100% 100%,0 100%,var(--teeth) 92%,4px 82%,22px 73%,0 62%,var(--teeth) 52%,6px 41%,20px 31%,0 20%,var(--teeth) 9%,8px 0)}
-.realm::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--pic) var(--at,50%) 62%/cover}
-.realm::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0000 26%,var(--shade) 74%)}
-.realm h2{margin:0;font:700 clamp(34px,3.7vw,56px)/1 var(--face),Georgia,serif;color:var(--ink);text-shadow:0 2px 0 #0009,0 0 20px #000,0 0 6px #000}
-.realm h2 span{display:block;font-size:.62em;margin-top:.12em}
-.place{margin:12px 0 20px;text-shadow:0 0 8px #000,0 0 3px #000}
-.go{display:flex;flex-direction:column;gap:12px;width:min(100%,330px)}
-.go a{display:flex;flex-direction:column;justify-content:center;min-height:58px;padding:9px 18px;border-radius:14px;font-weight:700;font-size:22px;line-height:1.2;text-decoration:none}
-.go small{font-weight:400;font-size:16px}
-.main{background:var(--ink);color:#23120a;border:2px solid #fff8}
-.main:hover{background:#fff4d6}
-.also{background:#0b0d16d9;color:var(--text);border:2px solid var(--ink)}
-.also:hover{background:#1c2030}
-.go a:active{transform:translateY(2px)}
-.next{flex-grow:2.1;justify-content:center;padding:0 22px 0 40px;background:radial-gradient(ellipse at 55% 42%,#4b4f86 0,#262a50 34%,#151830 70%)}
-.next::before{background:none}.next::after{background:radial-gradient(circle at 30% 18%,#fff 0 1.2px,#0000 2px) 0 0/90px 120px,radial-gradient(circle at 70% 64%,#cfd4ff 0 1px,#0000 1.8px) 0 0/130px 90px;opacity:.55}
-.next b{font:400 clamp(110px,13vw,190px)/1 Marcellus,Georgia,serif;color:#e4e6ff;text-shadow:0 0 40px #a9b0ff99}
-.next h2{font:400 clamp(21px,1.9vw,27px)/1.25 Marcellus,Georgia,serif;color:#e4e6ff;margin:0;text-wrap:balance}
-@media(min-width:801px) and (hover:hover){.realm:not(.next):hover,.realm:not(.next):focus-within{flex-grow:5.9}}
+/* ---------- the sky, and the islands that turn in it ---------- */
+.sky{position:relative;height:100svh;min-height:520px;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(ellipse at 50% 114%,#f2a25a 0,#c0597a 17%,#54397c 40%,#1c2150 70%,#10142f)}
+.web .sky{height:88svh}
+.sky::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff 0 1.2px,#0000 2px) 0 0/113px 97px,radial-gradient(circle at 70% 30%,#dfe2ff 0 1px,#0000 1.8px) 0 0/71px 131px;-webkit-mask:linear-gradient(#000,#0000 66%);mask:linear-gradient(#000,#0000 66%);animation:twinkle 6s ease-in-out infinite alternate;pointer-events:none}
+.sky::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-4%;height:30%;background:radial-gradient(ellipse at 28% 62%,#ffd9c860,#0000 58%),radial-gradient(ellipse at 76% 72%,#ffc8d850,#0000 55%);pointer-events:none}
+@keyframes twinkle{from{opacity:.45}to{opacity:1}}
+header{position:relative;z-index:3;padding:calc(18px + env(safe-area-inset-top)) 20px 0;text-align:center;text-shadow:0 2px 12px #0008}
+header p{margin:0;font:400 clamp(16px,1.6vw,20px)/1.2 Marcellus,Georgia,serif;color:var(--soft)}
+h1{margin:2px 0 0;font:400 clamp(30px,4.2vw,50px)/1.1 Marcellus,Georgia,serif}
+.getlink{position:absolute;right:max(16px,env(safe-area-inset-right));top:calc(18px + env(safe-area-inset-top));display:inline-flex;align-items:center;min-height:46px;padding:6px 18px;border-radius:23px;background:#ffffff1c;color:var(--text);font-size:17px;font-weight:700;text-decoration:none;text-shadow:none}
+.getlink:hover{background:#ffffff30}
+.ring{position:relative;flex:1;z-index:2;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.ring.held{cursor:grabbing}
+.isle{position:absolute;left:0;top:0;width:var(--w);padding:0;border:0;background:none;color:inherit;cursor:pointer;transform-origin:50% 40%;will-change:transform}
+.isle img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 24px 26px #0007);animation:bob 7s ease-in-out infinite alternate}
+.isle:nth-child(2) img{animation-delay:-2.4s}.isle:nth-child(3) img{animation-delay:-4.8s}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-12px)}}
+.isle .name{position:absolute;left:-10%;right:-10%;top:33%;display:flex;flex-direction:column;align-items:center;text-align:center;font:700 clamp(30px,3.4vw,50px)/1 var(--face),Georgia,serif;color:var(--ink);text-shadow:0 2px 0 #0009,0 0 18px #000,0 0 6px #000;pointer-events:none}
+.isle .name span{font-size:.62em;margin-top:.12em}
+.isle .lv{margin-top:10px;padding:4px 14px;border-radius:16px;background:#0b0d16b8;font:700 17px/1.3 Atkinson,system-ui,sans-serif;color:var(--text);text-shadow:none}
+.isle.next img{filter:brightness(.5) drop-shadow(0 18px 22px #0007)}.isle.next .name{top:-4%;font:400 clamp(90px,10vw,150px)/1 Marcellus,Georgia,serif;color:#eef0ff;text-shadow:0 0 34px #b3baff}
+.isle.next .soon{display:block;margin-top:clamp(70px,9vw,120px);font:400 clamp(18px,1.6vw,23px)/1.2 Marcellus,Georgia,serif;text-shadow:0 0 10px #000,0 0 4px #000}
+.isle:focus-visible{outline:none}.isle:focus-visible img{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 10px #fff) drop-shadow(0 24px 26px #0007)}
+.turn{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:18px;padding:0 16px calc(18px + env(safe-area-inset-bottom))}
+.turn p{margin:0;min-width:0;text-align:center;font-size:17px;color:var(--soft);text-shadow:0 0 8px #000}
+.arrow{flex:none;width:52px;height:52px;padding:0;border:2px solid #ffffff55;border-radius:50%;background:#10142fb0;color:var(--text);display:grid;place-items:center;cursor:pointer}
+.arrow:hover{background:#2a2f62}.arrow svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 
-main{max-width:760px;margin:0 auto;padding:40px 20px 60px}
-main h2{margin:0 0 14px;font:400 30px/1.2 Marcellus,Georgia,serif}
-.devices{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 30px;padding:0;border:0}
+/* ---------- one game, filling the screen ---------- */
+.show{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;justify-content:flex-end;padding:0 6% calc(9vh + env(safe-area-inset-bottom));background:var(--shade) var(--pic) 50% 45%/cover;clip-path:circle(150% at var(--cx,50%) var(--cy,50%));transition:clip-path .55s cubic-bezier(.3,.6,.2,1)}
+.show::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--shade) 0,color-mix(in srgb,var(--shade) 62%,#0000) 36%,#0000 70%),linear-gradient(#0000 55%,var(--shade))}
+.show.shut{clip-path:circle(0 at var(--cx,50%) var(--cy,50%))}
+.show>*{position:relative}
+.back{position:absolute;left:max(18px,env(safe-area-inset-left));top:calc(18px + env(safe-area-inset-top));display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:4px 18px 4px 14px;border-radius:24px;border:2px solid #ffffff66;background:#0b0d16b0;color:var(--text);font-weight:700;font-size:18px;cursor:pointer}
+.back:hover{background:#262a50}.back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.show .words{max-width:640px;text-shadow:0 3px 0 #0009,0 0 30px #000}
+.show h2{margin:0;font:700 clamp(54px,8.5vw,118px)/.92 var(--face),Georgia,serif;color:var(--ink)}
+.show h2 span{display:block;font-size:.6em;margin-top:.1em}
+.place{margin:16px 0 26px;font-size:clamp(19px,1.8vw,23px)}
+.play{display:inline-flex;flex-direction:column;justify-content:center;min-width:min(100%,320px);min-height:72px;padding:12px 34px;border-radius:16px;border:2px solid #fff8;background:var(--ink);color:#23120a;font-weight:700;font-size:30px;line-height:1.15;text-align:center;text-decoration:none;text-shadow:none;box-shadow:0 10px 30px #0008}
+.play small{font-weight:400;font-size:18px}.play:hover{background:#fff4d6}.play:active{transform:translateY(2px)}
+.first{display:none;align-items:center;gap:10px;min-height:48px;margin-top:14px;padding:4px 16px 4px 12px;border:0;border-radius:24px;background:#0b0d16b8;color:var(--text);font-size:17px;cursor:pointer;text-shadow:none}
+.first i{flex:none;width:22px;height:22px;border:2px solid var(--ink);border-radius:6px}
+.first[aria-pressed=true] i{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M4 11l5 5 9-11' fill='none' stroke='%2323120a' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.app .first{display:inline-flex}.show .words>.first{display:none}.app .show .words>.first{display:flex;width:fit-content}
+.going .show{transition:opacity .35s;opacity:0}
+
+/* ---------- the website's part about the app; not there inside the app ---------- */
+main{width:100%;max-width:760px;margin:0 auto;padding:40px 20px 56px}
+main h2{margin:0 0 10px;font:400 30px/1.2 Marcellus,Georgia,serif}
+.devices{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 22px;padding:0;border:0}
 .devices label{position:relative;display:inline-flex;align-items:center;min-height:48px;padding:6px 18px;border:2px solid var(--line);border-radius:24px;cursor:pointer}
 .devices label:hover{border-color:#8f97bd}
 .devices label:has(:checked){background:#f4efe4;border-color:#f4efe4;color:#14172a;font-weight:700}
 .devices label:has(:focus-visible){outline:4px solid #fff;outline-offset:3px}
 .devices input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
-.how ol{margin:0;padding:0 0 0 1.4em}.how li{margin:0 0 12px;padding-left:6px}.how li::marker{font-weight:700}
-.how p{margin:0 0 14px;color:var(--soft)}
+.get{display:inline-flex;flex-direction:column;justify-content:center;min-height:60px;padding:9px 30px;border-radius:14px;background:#e4e6ff;color:#14172a;font-weight:700;font-size:22px;line-height:1.2;text-align:center;text-decoration:none}
+.get small{font-weight:400;font-size:16px}.get:hover{background:#fff}
+main ol{margin:18px 0 0;padding:0 0 0 1.4em}main li{margin:0 0 12px;padding-left:6px}main li::marker{font-weight:700}
 .share{width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.note{margin:30px 0 0;padding:20px 0 0;border-top:1px solid var(--line);color:var(--soft)}
-:focus-visible{outline:4px solid #fff;outline-offset:3px;border-radius:14px}
-[hidden]{display:none!important}
+main p{margin:0;color:var(--soft)}.note{margin:30px 0 0;padding:20px 0 0;border-top:1px solid var(--line)}
 
-@media(max-width:800px){
- header{padding:16px 16px 14px}
- .realms{flex-direction:column;height:auto}
- .realm{flex:none;min-height:430px;padding:120px 20px 40px}
- .realm+.realm{margin:calc(var(--teeth)*-1) 0 0;clip-path:polygon(0 8px,9% 26px,20% 0,31% 20px,41% 6px,52% 26px,62% 0,73% 22px,82% 4px,92% 26px,100% 0,100% 100%,0 100%)}
- .realm h2{font-size:44px}
- .next{min-height:250px;padding:46px 20px 30px}.next b{font-size:120px}.next h2{font-size:25px}
+@media(max-width:700px){
+ .web header{text-align:left;padding-right:140px}.getlink{font-size:15px;padding:4px 14px;min-height:42px}
+ h1{font-size:34px}.web h1{font-size:29px}.isle .name{font-size:clamp(30px,9vw,42px)}.isle .lv{font-size:15px}.turn{gap:10px}.turn p{font-size:15px}
+ .show{padding:0 22px calc(28px + env(safe-area-inset-bottom));background-position:44% 40%}.show::before{background:linear-gradient(#0000 22%,color-mix(in srgb,var(--shade) 70%,#0000) 48%,var(--shade) 72%)}
+ .show .words{text-align:center}.show h2{font-size:clamp(50px,15vw,72px)}.place{margin:10px 0 18px;font-size:18px}.play{width:100%;font-size:27px}.app .show .words>.first{margin:12px auto 0}
 }
-@media(prefers-reduced-motion:reduce){.realm{transition:none}}
+@media(prefers-reduced-motion:reduce){.isle img,.sky::before{animation:none}.show{transition:none}}
+
 </style>
 </head>
 <body>
-<header><p>Seven Realms Games</p><h1>Choose your game</h1></header>
-<div class="realms">
-<section class="realm" id="nile" style="--pic:url(pictures/nile.webp);--ink:#ffe6a6;--shade:#1b1408e6;--face:Marcellus"><h2>Treasures<span>of the Nile</span></h2><p class="place">Sun, sand and a lost city by the river</p><div class="go"><a class="main" id="get-nile" hidden></a><a class="also" id="play-nile" href="https://sevenrealmsgames.github.io/nile/">Play in your browser</a></div></section>
-<section class="realm" id="redcrag" style="--pic:url(pictures/redcrag.webp);--ink:#ffd29a;--shade:#1c0806e6;--face:Almendra"><h2>Drums<span>of the Red Crag</span></h2><p class="place">War drums in a cavern of fire and crystal</p><div class="go"><a class="main" id="get-redcrag" hidden></a><a class="also" id="play-redcrag" href="https://sevenrealmsgames.github.io/red-crag/">Play in your browser</a></div></section>
-<section class="realm next" aria-label="The next game"><b aria-hidden="true">?</b><h2>Another realm is coming</h2></section>
+<div class="sky" id="sky">
+ <header><p>Seven Realms Games</p><h1>Choose your game</h1><a class="getlink" href="#app">Get the app</a></header>
+ <div class="ring" id="ring" aria-label="The games: drag to turn them, or use the arrow buttons">
+  <button type="button" class="isle" data-id="nile" style="--ink:#ffe6a6;--face:Marcellus"><img src="isles/nile.webp" alt=""><span class="name">Treasures<span>of the Nile</span><small class="lv"></small></span></button>
+  <button type="button" class="isle" data-id="redcrag" style="--ink:#ffd29a;--face:Almendra"><img src="isles/redcrag.webp" alt=""><span class="name">Drums<span>of the Red Crag</span><small class="lv"></small></span></button>
+  <button type="button" class="isle next" data-id="next" aria-label="Another realm is coming"><img src="isles/next.webp" alt=""><span class="name">?<span class="soon">Another realm is coming</span></span></button>
+ </div>
+ <div class="turn"><button type="button" class="arrow" id="left" aria-label="Turn to the previous game"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button><p id="hint">Drag to turn the islands, then tap one</p><button type="button" class="arrow" id="right" aria-label="Turn to the next game"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
 </div>
-<main>
-<h2 id="ask">Your device</h2>
-<fieldset class="devices" aria-labelledby="ask"><label><input type="radio" name="device" value="windows">Windows PC</label><label><input type="radio" name="device" value="android">Android</label><label><input type="radio" name="device" value="apple">iPhone or iPad</label><label><input type="radio" name="device" value="mac">Mac</label><label><input type="radio" name="device" value="linux">Linux PC</label><label><input type="radio" name="device" value="chromebook">Chromebook</label></fieldset>
-<section class="how" aria-live="polite"><div data-for="windows" hidden><h2>Installing on Windows</h2><ol><li>Press <b>Install</b> on the game you want. If your browser warns you about the file, choose <b>Keep</b>.</li><li>Open the saved file. If Windows says it doesn’t know the publisher, choose <b>More info</b>, then <b>Run anyway</b>.</li><li>The game opens by itself and leaves an icon on your desktop.</li></ol></div><div data-for="android" hidden><h2>Installing on Android</h2><ol><li>Tap <b>Install</b> on the game you want, to save it on your phone.</li><li>Open the saved file. If your phone asks, allow your browser to install apps.</li><li>Tap <b>Install</b>, then look for <b>Nile (test)</b> or <b>Red Crag (test)</b> among your apps.</li></ol></div><div data-for="apple" hidden><h2>Keeping it on your iPhone or iPad</h2><ol><li>Tap <b>Play</b> on the game you want. Use Safari if you can.</li><li>Tap <b>Share</b> <svg class="share" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.5 12 2.5l4 4M8 10H5.5v11h13V10H16"/></svg>. If you can’t see it, tap the menu button beside the web address first. On many iPhones it looks like <b>•••</b>.</li><li>Scroll down and tap <b>Add to Home Screen</b>. Leave <b>Open as Web App</b> switched on, then tap <b>Add</b>.</li><li>Open the game from its new icon. After the first time, it works without internet.</li></ol></div><div data-for="mac" hidden><h2>Keeping it on your Mac</h2><ol><li>Press <b>Play</b> on the game you want, to open it in Safari.</li><li>Open the <b>File</b> menu and choose <b>Add to Dock</b>.</li><li>Open the game from its new icon in the Dock.</li></ol></div><div data-for="linux" hidden><h2>Installing on Linux</h2><ol><li>Press <b>Install</b> on the game you want, to save the installer.</li><li>Open the saved file with your software app and choose <b>Install</b>. It asks for your password.</li><li>Look for the game among your apps.</li></ol></div><div data-for="chromebook" hidden><h2>Keeping it on your Chromebook</h2><ol><li>Press <b>Play</b> on the game you want, to open it in Chrome.</li><li>Choose the install symbol at the end of the address bar.</li><li>Open the game from your apps.</li></ol></div><div data-for="none"><p>Choose your device to see its install buttons, or play in your browser.</p></div><noscript><p>Choose your installer:</p><ul><li><a href="https://github.com/sevenrealmsgames/nile/releases/latest/download/Treasures-of-the-Nile-Windows.exe">Treasures of the Nile, Windows PC</a></li><li><a href="https://github.com/sevenrealmsgames/nile/releases/latest/download/Treasures-of-the-Nile-Android.apk">Treasures of the Nile, Android</a></li><li><a href="https://github.com/sevenrealmsgames/nile/releases/latest/download/Treasures-of-the-Nile-Linux.deb">Treasures of the Nile, Linux PC</a></li><li><a href="https://github.com/sevenrealmsgames/red-crag/releases/latest/download/Drums-of-the-Red-Crag-Windows.exe">Drums of the Red Crag, Windows PC</a></li><li><a href="https://github.com/sevenrealmsgames/red-crag/releases/latest/download/Drums-of-the-Red-Crag-Android.apk">Drums of the Red Crag, Android</a></li><li><a href="https://github.com/sevenrealmsgames/red-crag/releases/latest/download/Drums-of-the-Red-Crag-Linux.deb">Drums of the Red Crag, Linux PC</a></li></ul></noscript></section>
-<p class="note">These are early test versions. Once installed, the apps need no internet. The apps and the website each keep their own progress, so an app starts from level 1.</p>
-</main>
+<section class="show" id="show" hidden aria-labelledby="showname">
+ <button type="button" class="back" id="back" data-go="title"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3 5 9l6 6"/></svg>All games</button>
+ <div class="words"><h2 id="showname"></h2><p class="place" id="place"></p><a class="play" id="play" href="#">Play<small></small></a><button class="first" id="first" type="button" aria-pressed="false"><i aria-hidden="true"></i>Always open this one first</button></div>
+</section>
+<main id="app"><h2 id="ask">Keep all the games in one app</h2><p>One app holds every game, and needs no internet. Choose your device:</p><fieldset class="devices" aria-labelledby="ask"><label><input type="radio" name="device" value="windows">Windows PC</label><label><input type="radio" name="device" value="android">Android</label><label><input type="radio" name="device" value="apple">iPhone or iPad</label><label><input type="radio" name="device" value="mac">Mac</label><label><input type="radio" name="device" value="linux">Linux PC</label><label><input type="radio" name="device" value="chromebook">Chromebook</label></fieldset><section aria-live="polite"><div data-for="windows" hidden><a class="get" href="https://github.com/sevenrealmsgames/install/releases/latest/download/Seven-Realms-Windows.exe" download>Get the app<small>For Windows 10 and 11, 117 MB</small></a><ol><li>Press the button. If your browser warns you about the file, choose <b>Keep</b>.</li><li>Open the saved file. If Windows says it doesn’t know the publisher, choose <b>More info</b>, then <b>Run anyway</b>.</li><li><b>Seven Realms</b> opens by itself and leaves an icon on your desktop.</li></ol></div><div data-for="android" hidden><a class="get" href="https://github.com/sevenrealmsgames/install/releases/latest/download/Seven-Realms-Android.apk" download>Get the app<small>For Android 8 and newer, 9 MB</small></a><ol><li>Tap the button to save the app on your phone.</li><li>Open the saved file. If your phone asks, allow your browser to install apps.</li><li>Tap <b>Install</b>, then look for <b>Seven Realms (test)</b> among your apps.</li></ol></div><div data-for="linux" hidden><a class="get" href="https://github.com/sevenrealmsgames/install/releases/latest/download/Seven-Realms-Linux.deb" download>Get the app<small>For Ubuntu, Linux Mint and Debian, 103 MB</small></a><ol><li>Press the button to save the installer.</li><li>Open the saved file with your software app and choose <b>Install</b>. It asks for your password.</li><li>Look for <b>Seven Realms</b> among your apps.</li></ol></div><div data-for="apple" hidden><ol><li>Open this page in Safari if you can.</li><li>Tap <b>Share</b> <svg class="share" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.5 12 2.5l4 4M8 10H5.5v11h13V10H16"/></svg>. If you can’t see it, tap the menu button beside the web address first. On many iPhones it looks like <b>•••</b>.</li><li>Scroll down and tap <b>Add to Home Screen</b>. Leave <b>Open as Web App</b> switched on, then tap <b>Add</b>.</li><li>Open <b>Seven Realms</b> from its new icon. After the first time, it works without internet.</li></ol></div><div data-for="mac" hidden><ol><li>Open this page in Safari.</li><li>Open the <b>File</b> menu and choose <b>Add to Dock</b>.</li><li>Open <b>Seven Realms</b> from its new icon in the Dock.</li></ol></div><div data-for="chromebook" hidden><ol><li>Choose the install symbol at the end of the address bar.</li><li>Open <b>Seven Realms</b> from your apps.</li></ol></div></section><p class="note">These are early test versions. Playing on this website and playing in the app are separate: each keeps its own progress.</p></main>
 <script>
-const GAMES={"nile": {"windows": {"link": "https://github.com/sevenrealmsgames/nile/releases/latest/download/Treasures-of-the-Nile-Windows.exe", "file": 1, "text": "Install on Windows", "about": "Windows 10 and 11, 114 MB"}, "android": {"link": "https://github.com/sevenrealmsgames/nile/releases/latest/download/Treasures-of-the-Nile-Android.apk", "file": 1, "text": "Install on Android", "about": "Android 8 and newer, 6 MB"}, "linux": {"link": "https://github.com/sevenrealmsgames/nile/releases/latest/download/Treasures-of-the-Nile-Linux.deb", "file": 1, "text": "Install on Linux", "about": "Ubuntu, Mint, Debian, 101 MB"}, "apple": {"link": "https://sevenrealmsgames.github.io/nile/", "text": "Play on iPhone or iPad", "about": "Keep it like an app"}, "mac": {"link": "https://sevenrealmsgames.github.io/nile/", "text": "Play on your Mac", "about": "Keep it like an app"}, "chromebook": {"link": "https://sevenrealmsgames.github.io/nile/", "text": "Play on your Chromebook", "about": "Keep it like an app"}}, "redcrag": {"windows": {"link": "https://github.com/sevenrealmsgames/red-crag/releases/latest/download/Drums-of-the-Red-Crag-Windows.exe", "file": 1, "text": "Install on Windows", "about": "Windows 10 and 11, 115 MB"}, "android": {"link": "https://github.com/sevenrealmsgames/red-crag/releases/latest/download/Drums-of-the-Red-Crag-Android.apk", "file": 1, "text": "Install on Android", "about": "Android 8 and newer, 7 MB"}, "linux": {"link": "https://github.com/sevenrealmsgames/red-crag/releases/latest/download/Drums-of-the-Red-Crag-Linux.deb", "file": 1, "text": "Install on Linux", "about": "Ubuntu, Mint, Debian, 101 MB"}, "apple": {"link": "https://sevenrealmsgames.github.io/red-crag/", "text": "Play on iPhone or iPad", "about": "Keep it like an app"}, "mac": {"link": "https://sevenrealmsgames.github.io/red-crag/", "text": "Play on your Mac", "about": "Keep it like an app"}, "chromebook": {"link": "https://sevenrealmsgames.github.io/red-crag/", "text": "Play on your Chromebook", "about": "Keep it like an app"}}};
-// which kind of device is this? (an iPad calls itself a Mac, but a Mac has no touch screen)
+// The choosing screen: the games float in the sky as islands, and turn round when they are dragged. Choosing one opens it across
+// the whole screen, and Play goes into that game. Each game keeps its own progress here (its saveKey), so its level and stars show.
+const REALMS=[{"id": "nile", "name": "Treasures of the Nile", "lines": ["Treasures", "of the Nile"], "place": "Sun, sand and a lost city by the river", "saveKey": "nileTreasure.", "ink": "#ffe6a6", "shade": "#1b1408e6", "font": "Marcellus", "pic": "pictures/nile.webp"}, {"id": "redcrag", "name": "Drums of the Red Crag", "lines": ["Drums", "of the Red Crag"], "place": "War drums in a cavern of fire and crystal", "saveKey": "redCrag.", "ink": "#ffd29a", "shade": "#1c0806e6", "font": "Almendra", "pic": "pictures/redcrag.webp"}],CALM=matchMedia('(prefers-reduced-motion: reduce)').matches,$=id=>document.getElementById(id);
+const kept=k=>{try{return localStorage.getItem(k)}catch(e){return null}},keep=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+// put on a phone's home screen, or installed from the browser, the website is the app too
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)document.documentElement.classList.add('app');
+const APP=document.documentElement.classList.contains('app');
+
+// a game the player always wants first is opened straight away; coming back from a game (#nile) never does that
+const FIRST='sevenRealms.first',page=id=>id+'/index.html';let opened=false;try{opened=!!sessionStorage.getItem('sevenRealms.open');sessionStorage.setItem('sevenRealms.open','1')}catch(e){}
+const straight=APP&&!location.hash&&!opened&&REALMS.find(r=>r.id===kept(FIRST));if(straight)location.replace(page(straight.id));
+
+function progress(r){let level=0,stars=0;try{level=Math.min(200,+JSON.parse(kept(r.saveKey+'unlocked')))||0;const b=JSON.parse(kept(r.saveKey+'best'));stars=Array.isArray(b)?b.reduce((a,v)=>a+(+v||0),0):0}catch(e){}
+ return level>1||stars?'Level '+level+', '+stars+(stars===1?' star':' stars'):'Start at level 1'}
+const isles=[...document.querySelectorAll('.isle')],N=isles.length,STEP=Math.PI*2/N;
+function labels(){for(const b of isles){const r=REALMS.find(x=>x.id===b.dataset.id);if(!r)continue;const p=progress(r);b.querySelector('.lv').textContent=p;b.setAttribute('aria-label',r.name+'. '+p)}}
+labels();
+
+// ---- turning: where each island stands for an angle, drawn whenever something moves ----
+let turn=0,goal=0,speed=0,raf=0,W=0,H=0;
+const ring=$('ring'),front=()=>((Math.round(-turn/STEP)%N)+N)%N;
+function size(){W=ring.clientWidth;H=ring.clientHeight;const w=W<700?Math.min(W*.88,H*.66):Math.min(W*.4,H*.88,600);ring.style.setProperty('--w',w+'px');draw()}
+function draw(){const w=parseFloat(ring.style.getPropertyValue('--w'))||300,R=W*(W<700?.46:.37);
+ isles.forEach((b,i)=>{const a=turn+i*STEP,z=Math.cos(a),near=(z+1)/2,s=.5+.5*near,x=Math.sin(a)*R,y=(1-near)*-H*(W<700?.13:.1)+(W<700?Math.max(H*.06,(H-w*1.14)*.42):H*.02);
+  b.style.transform=`translate(${W/2+x-w/2}px,${y}px) scale(${s})`;b.style.zIndex=Math.round(near*100);b.style.filter=`brightness(${.55+.45*near})`;
+  const lit=near>.92;b.tabIndex=lit?0:-1;b.querySelector('.name').style.opacity=b.classList.contains('next')?1:Math.max(0,(near-.55)/.45);b.querySelector('.lv')&&(b.querySelector('.lv').style.opacity=lit?1:0)})}
+function settle(){cancelAnimationFrame(raf);const tick=()=>{if(held)return;const d=goal-turn;turn+=d*(CALM?1:.2);draw();
+  if(Math.abs(d)>.001)raf=requestAnimationFrame(tick);else{turn=goal;draw();quiet()}};raf=requestAnimationFrame(tick)}
+const go=n=>{goal=(Math.round(turn/STEP)-n)*STEP;speed=0;settle()};
+$('left').onclick=()=>go(-1);$('right').onclick=()=>go(1);
+addEventListener('keydown',e=>{if(!$('show').hidden){if(e.key==='Escape')shut();return}if(e.key==='ArrowLeft')go(-1);else if(e.key==='ArrowRight')go(1);else return;e.preventDefault()});
+let held=null,moved=0,lastX=0,lastT=0;
+ring.addEventListener('pointerdown',e=>{if(e.button)return;held=e.pointerId;moved=0;lastX=e.clientX;lastT=performance.now();speed=0;cancelAnimationFrame(raf);ring.classList.add('held');ring.setPointerCapture(e.pointerId)});
+ring.addEventListener('pointermove',e=>{if(held!==e.pointerId)return;const dx=e.clientX-lastX,now=performance.now();moved+=Math.abs(dx);const da=dx/(W*.55)*STEP;turn+=da;speed=da/Math.max(1,now-lastT)*16;lastX=e.clientX;lastT=now;draw()});
+const letgo=e=>{if(held!==e.pointerId)return;held=null;ring.classList.remove('held');if(moved>8){const near=Math.round(turn/STEP),fling=Math.abs(speed)>.02?Math.sign(speed):0;goal=(Math.abs(turn/STEP-near)<.15&&fling?near+fling:Math.round((turn+speed*4)/STEP))*STEP;speed=0;settle();return}
+ // a tap: the island under the finger comes to the front, and a game opens
+ const b=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.classList&&x.classList.contains('isle'));if(b)choose(b)};
+ring.addEventListener('pointerup',letgo);ring.addEventListener('pointercancel',e=>{if(held===e.pointerId){held=null;ring.classList.remove('held');settle()}});
+ring.addEventListener('click',e=>{const b=e.target.closest('.isle');if(b&&e.detail===0)choose(b)});   // Enter or Space on an island
+function quiet(){const b=isles[front()];$('hint').textContent=b.classList.contains('next')?'Another realm is coming. Turn the islands to choose a game':'Drag to turn the islands, then tap one'}
+function choose(b){const i=isles.indexOf(b),f=front();if(i!==f){const k=((i-f)%N+N)%N;go(k>N/2?k-N:k);if(b.dataset.id!=='next')setTimeout(()=>open(b.dataset.id),CALM?0:480);return}
+ if(b.dataset.id==='next'){b.animate&&!CALM&&b.querySelector('img').animate([{transform:'translateX(0)'},{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'translateX(0)'}],{duration:380});return}open(b.dataset.id)}
+
+// ---- one game across the whole screen ----
+const show=$('show');let showing=null;
+function open(id,still){const r=REALMS.find(x=>x.id===id),b=isles.find(x=>x.dataset.id===id);if(!r)return;showing=r;const c=b.getBoundingClientRect();
+ for(const[k,v]of Object.entries({'--pic':`url(${r.pic})`,'--ink':r.ink,'--shade':r.shade,'--face':r.font,'--cx':c.left+c.width/2+'px','--cy':c.top+c.height*.4+'px'}))show.style.setProperty(k,v);
+ $('showname').innerHTML='';const [a,s]=r.lines;$('showname').append(a,Object.assign(document.createElement('span'),{textContent:s}));$('place').textContent=r.place;
+ $('play').href=page(id);$('play').querySelector('small').textContent=progress(r);$('first').setAttribute('aria-pressed',kept(FIRST)===id);
+ show.hidden=false;if(!still&&!CALM){show.classList.add('shut');show.getBoundingClientRect();show.classList.remove('shut')}
+ if(!still)history.pushState({show:id},'','#'+id+'-show');setTimeout(()=>$('play').focus({preventScroll:true}),still?0:200)}
+function shut(fromHistory){if(show.hidden)return;const b=isles.find(x=>x.dataset.id===showing.id);const done=()=>{show.hidden=true;show.classList.remove('shut');b&&b.focus({preventScroll:true})};
+ if(CALM)done();else{show.classList.add('shut');setTimeout(done,520)}if(!fromHistory&&history.state&&history.state.show)history.back()}
+$('back').onclick=()=>shut();addEventListener('popstate',()=>shut(true));
+$('first').onclick=()=>{const id=showing.id;keep(FIRST,kept(FIRST)===id?null:id);$('first').setAttribute('aria-pressed',kept(FIRST)===id)};
+$('play').addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||CALM)return;e.preventDefault();document.documentElement.classList.add('going');setTimeout(()=>location.href=$('play').href,340)});
+
+// ---- starting: back from a game (#redcrag) that island is in front; the page remembered by the browser is put straight ----
+addEventListener('resize',size);
+function start(){const h=location.hash.slice(1),id=h.replace(/-show$/,''),i=isles.findIndex(b=>b.dataset.id===id);turn=goal=i>0?-i*STEP:0;size();quiet();labels();
+ document.documentElement.classList.remove('going');if(h.endsWith('-show')&&i>=0)open(id,true);else if(!show.hidden){show.hidden=true}}
+addEventListener('pageshow',start);start();
+// the website's part: the right app for this device. An iPad calls itself a Mac, but a Mac has no touch screen
 function device(ua,touch){return /Android/i.test(ua)?'android':/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&touch>1)?'apple':/Macintosh/.test(ua)?'mac':/CrOS/.test(ua)?'chromebook':/Windows Phone|Xbox/.test(ua)?'':/Windows/.test(ua)?'windows':/Linux|X11/.test(ua)?'linux':''}
-// both games' buttons and the steps underneath follow the chosen device
-function show(id){for(const g in GAMES){const a=document.getElementById('get-'+g),o=GAMES[g][id];a.hidden=!o;if(o){a.href=o.link;a.toggleAttribute('download',!!o.file);a.innerHTML=o.text+'<small>'+o.about+'</small>'}
-  // where the website is the app, one button is enough
-  document.getElementById('play-'+g).hidden=!!o&&!o.file&&!o.store}
- document.querySelectorAll('.how>[data-for]').forEach(e=>e.hidden=e.dataset.for!==(id||'none'));const r=document.querySelector('.devices [value="'+id+'"]');if(r)r.checked=true}
-show(device(navigator.userAgent,navigator.maxTouchPoints||0));
-document.querySelector('.devices').addEventListener('change',e=>show(e.target.value));
-// nile/install and red-crag/install lead here: bring the game they were about into view
-const want=document.getElementById(location.hash.slice(1));if(want&&want.matches('.realm'))want.scrollIntoView({block:'center'});
+const device_show=id=>{document.querySelectorAll('main [data-for]').forEach(e=>e.hidden=e.dataset.for!==id);const r=document.querySelector('.devices [value="'+id+'"]');if(r)r.checked=true};
+device_show(device(navigator.userAgent,navigator.maxTouchPoints||0));document.querySelector('.devices').addEventListener('change',e=>device_show(e.target.value));
+// both games stay playable without internet once this page has been opened. (Off on this computer unless the address has ?sw.)
+if('serviceWorker'in navigator&&(location.protocol==='https:'||/[?&]sw\b/.test(location.search)))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+
 </script>
 </body>
 </html>
