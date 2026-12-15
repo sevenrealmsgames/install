@@ -68,7 +68,7 @@ materials(k){const T=k.THREE;
 
  /* the six charms, one merged model each, in the same order as NAMES */
  // more sets of charms, in the order blue, yellow, pink, orange, red, green (names: SETS in page/charms.js). The last is for monster battles
- sets:[null,(k,G)=>Charms3D.set(k,[G[0],G[1],'planet','sun','comet','galaxy']),(k,G)=>Charms3D.set(k,['star4',G[1],'star8','burst','shoot','star3']),(k,G)=>Charms3D.set(k,['moth','eye','hat','pumpkin','paw','potion'])],
+ sets:[null,(k,G)=>Charms3D.set(k,[G[0],G[1],'planet','sun','comet','galaxy']),(k,G)=>Charms3D.set(k,['star4',G[1],'star8','burst','shoot','star3']),(k,G)=>Charms3D.set(k,['frost','bolt','bite','fireball','swipe','vine'])],
  gems(k,M){const T=k.THREE,P=k.part,{tube,group,rod}=this.tools(k),ball=(r,a=16,b=12)=>new T.SphereGeometry(r,a,b),PI=Math.PI;
   // the crescent moon: one plump curve of blue glass, drawn to a point at both ends
   const A0=1.16,A1=PI*2-.62,mp=Array.from({length:15},(_,i)=>{const a=A0+(A1-A0)*i/14;return[.07+Math.cos(a)*.275,-.01+Math.sin(a)*.275,.24]}),mr=t=>.165*Math.pow(Math.sin(PI*Math.min(.999,Math.max(.001,t))),.72)+.004;

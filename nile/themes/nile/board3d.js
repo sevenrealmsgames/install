@@ -81,7 +81,7 @@ const THEME3D={
 
  /* the six charms, one merged model each; returns {geo, mats:[...]} where each part says which material it uses */
  // more sets of charms, in the order blue, yellow, pink, orange, red, green (names: SETS in page/charms.js). The last is for monster battles
- sets:[null,(k,G)=>Charms3D.set(k,['fish','bee','shell','boat','pomegranate','papyrus']),(k,G)=>Charms3D.set(k,['eyeamulet','crown','perfume','oillamp','ring','obelisk']),(k,G)=>Charms3D.set(k,['flame','cobra','bat','scorpion','paw','potion'])],
+ sets:[null,(k,G)=>Charms3D.set(k,['fish','bee','shell','boat','pomegranate','papyrus']),(k,G)=>Charms3D.set(k,['eyeamulet','crown','perfume','oillamp','ring','obelisk']),(k,G)=>Charms3D.set(k,['wave','staff','bite','sting','swipe','venom'])],
  gems(k,M){const T=k.THREE,P=k.part;
   // the sacred beetle: a lapis body in a gold rim, turquoise inlays on the wing cases, legs, and a ruby sun held over its head
   const rim=new T.TorusGeometry(0.3,0.022,8,40);
