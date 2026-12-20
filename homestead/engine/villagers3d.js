@@ -25,8 +25,8 @@ VG.create=function(o){// o: {root, center, side, TV, ringR, plazaR, shadows, max
  const cyl=(a,b,h,y,n=10)=>{const g=new T.CylinderGeometry(a,b,h,n);g.translate(0,y,0);return g};
  const sph=(r,y,sx=1,sy=1,sz=1,z=0,x=0,a=10,b=7)=>{const g=new T.SphereGeometry(r,a,b);g.scale(sx,sy,sz);g.translate(x,y,z);return g};
  // a limb or a lock of hair: a tube between two points, r0 at the first, r1 at the second, with round ends
- const limb=(p,q,r0,r1,n=7)=>{const A=new T.Vector3(...p),d=new T.Vector3(...q).sub(A),l=d.length(),g=new T.CylinderGeometry(r1,r0,l,n,1);g.translate(0,l/2,0);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize()));g.translate(A.x,A.y,A.z);
-  return merge([g,sph(r0,p[1],1,1,1,p[2],p[0],n,5),sph(r1,q[1],1,1,1,q[2],q[0],n,5)])};
+ const limb=(p,q,r0,r1,n=7,end=0)=>{const A=new T.Vector3(...p),d=new T.Vector3(...q).sub(A),l=d.length(),g=new T.CylinderGeometry(r1,r0,l,n,1);g.translate(0,l/2,0);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize()));g.translate(A.x,A.y,A.z);
+  return merge([g,sph(r0,p[1],1,1,1,p[2],p[0],n,5)].concat(end?[sph(r1,q[1],1,1,1,q[2],q[0],n,5)]:[]))};   // the far end is rounded off by the next piece (end=1 rounds it here)
  // the trunk: narrow at the waist, broad across the chest, flatter front to back
  const trunk=(prof,y0,sx=1,sz=.64,n=16)=>{const g=new T.LatheGeometry(prof.map(([r,y])=>new T.Vector2(r,y)),n);g.scale(sx,1,sz);g.translate(0,y0,0);return g};
  const two=f=>merge([f(-1,0),f(1,1)]);
@@ -40,7 +40,7 @@ VG.create=function(o){// o: {root, center, side, TV, ringR, plazaR, shadows, max
   ['head',merge([sph(.112,1.865,.9,1.1,1),sph(.08,1.795,.84,.78,.95,.03),sph(.021,1.845,.8,1,1.3,.108),sph(.03,1.852,.45,1,.8,0,-.102),sph(.03,1.852,.45,1,.8,0,.102)]),'skin',null,0,'head'],
   ['eyes',merge([sph(.016,1.868,1,.8,.6,.096,-.038,8,6),sph(.016,1.868,1,.8,.6,.096,.038,8,6)]),'eye',null,0,'head'],
   ['hairM',merge([sph(.12,1.9,.94,.95,1.04,-.012,0,12,8),sph(.07,1.94,.9,.5,.9,.06)]),'hair',null,0,'head'],
-  ['hairW',merge([sph(.122,1.9,.96,.96,1.06,-.015),limb([0,1.88,-.06],[0,1.64,-.1],.1,.085,10)]),'hair',null,0,'head'],
+  ['hairW',merge([sph(.122,1.9,.96,.96,1.06,-.015),limb([0,1.88,-.06],[0,1.64,-.1],.1,.085,10,1)]),'hair',null,0,'head'],
   ['kilt',cyl(.17,.27,.44,.79,14),'kilt',null,0,'hips'],
   ['dress',merge([cyl(.155,.3,.9,.53,16),cyl(.15,.16,.08,1.0,16)]),'cloth',null,0,'hips'],
   ['collar',(()=>{const g=new T.TorusGeometry(.078,.014,5,16);g.rotateX(Math.PI/2);g.translate(0,1.64,.008);return g})(),'accent',null,0,'chest'],
@@ -86,7 +86,7 @@ VG.create=function(o){// o: {root, center, side, TV, ringR, plazaR, shadows, max
  const has=(q,p)=>{const n=q.name;if(q.who&&!/^c_/.test(n)&&!q.who(p))return false;if(n==='kilt')return!p.woman;if(n==='dress')return p.woman;if(n==='hairM')return!p.woman;if(n==='hairW')return p.woman;if(n==='collar')return!p.kid;
   if(/^c_/.test(n))return isCent(p);if(isCent(p)&&(q.seg==='hips'||/^(leg|foot)/.test(q.seg)))return false;return true};
  parts.forEach(q=>{q.slot=new Int16Array(MAX).fill(-1);q.list=[];ppl.forEach(p=>{if(has(q,p)){q.slot[p.i]=q.list.length;q.list.push(p.i)}});
-  const m=new T.InstancedMesh(q.geo,mat,Math.max(1,q.list.length));m.userData.cs=true;m.castShadow=!!o.shadows;m.receiveShadow=true;m.count=0;m.frustumCulled=false;o.root.add(m);q.m=m;
+  const m=new T.InstancedMesh(q.geo,mat,Math.max(1,q.list.length));const tiny=/^(eyes|ears|earsLong|earsShort|nose|belt|clasp|collar|hand|tusks|braids|cuff)/.test(q.name);m.userData.cs=!tiny;m.castShadow=!!o.shadows&&!tiny;m.receiveShadow=true;m.count=0;m.frustumCulled=false;o.root.add(m);q.m=m;   // small things cast no shadow worth drawing
   q.list.forEach((i,k)=>{const c=ppl[i].col;m.setColorAt(k,new T.Color(c[q.col]!=null?c[q.col]:typeof q.col==='number'?q.col:0xffffff))});if(m.instanceColor)m.instanceColor.needsUpdate=true});
  const horseOut={},horseJ=CH&&CH.J;
 

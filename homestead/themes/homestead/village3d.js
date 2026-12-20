@@ -44,12 +44,12 @@ const THEME_VILLAGE={
     // dwarves: a round belly under the tunic, great beards, braids, caps of leather or steel, and a big nose
     ['belly',sph(.14,1.15,1.0,.85,.7,.015),'kilt',null,0,'torso',D],
     ['beard',merge([sph(.1,1.775,1.05,.9,.8,.055),at(cone(.12,.4,10),0,1.57,.085,Math.PI-.15),sph(.05,1.83,1.6,.6,.8,.09)]),'beard',null,0,'head',p=>D(p)&&!p.woman&&!p.kid],
-    ['braids',two(s=>merge([sph(.05,1.8,1,1,1,.02,s*.11),limb([s*.115,1.78,.02],[s*.125,1.56,.05],.04,.026,7)])),'hair',null,0,'head',p=>D(p)&&p.woman],
+    ['braids',two(s=>merge([sph(.05,1.8,1,1,1,.02,s*.11),limb([s*.115,1.78,.02],[s*.125,1.56,.05],.04,.026,7,1)])),'hair',null,0,'head',p=>D(p)&&p.woman],
     ['cap',merge([at(new T.SphereGeometry(.128,14,7,0,6.2832,0,1.55),0,1.885,-.01),cyl(.136,.136,.035,1.895,14),at(cyl(.025,.03,.05,0),0,1.98,.12,1.2)]),'metal',null,0,'head',p=>D(p)&&p.i%8<4],
     ['nose',sph(.034,1.835,.9,1,1.3,.112),'skin',null,0,'head',D],
     // elves: pointed ears, long hair, a cloak
     ['ears',two(s=>at(cone(.024,.15,6),s*.112,1.89,-.01,-.2,0,-s*1.05)),'skin',null,0,'head',p=>!D(p)],
-    ['hairLong',merge([sph(.123,1.9,.97,.97,1.07,-.016),limb([0,1.86,-.07],[0,1.58,-.1],.095,.075,10),two(s=>limb([s*.08,1.86,-.03],[s*.09,1.66,-.03],.04,.03,7))]),'hair',null,0,'head',p=>E(p)],
+    ['hairLong',merge([sph(.123,1.9,.97,.97,1.07,-.016),limb([0,1.86,-.07],[0,1.58,-.1],.095,.075,10,1),two(s=>limb([s*.08,1.86,-.03],[s*.09,1.66,-.03],.04,.03,7))]),'hair',null,0,'head',p=>E(p)],
     ['cloak',both(at(new T.CylinderGeometry(.2,.29,1.02,14,2,true,Math.PI*.7,Math.PI*.6),0,1.08,-.035)),'cloth',null,0,'chest',p=>E(p)&&p.i%3!==1],
     ['clasp',sph(.03,1.6,1,1,.6,.09),'accent',null,0,'chest',p=>E(p)&&p.i%3!==1]]}},
  // life in the meadow: barley, herbs and berry bushes, unicorns in the paddock, ponies at the plough, winged horses by the market

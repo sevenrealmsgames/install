@@ -25,9 +25,10 @@ const THEME_VILLAGE={
   hair:[0x141010,0x1e1612,0x2a1a10],accent:[0xe9b949,0x2f6fd6,0x2aa198,0xe0342b],kilt:0xfbf6ea,props:{jar:0xb8643a,basket:0xc8a060,sack:0xe8dcc0,tool:0x7a4a1a}},
  // life around the village: fields of ripe barley and green flax, a goat pen, oxen at the plough, donkeys by the market
  life:{fields:{angles:[-50,-25,0,25,50],r:101,w:17,d:11,soil:0x6b4a2a,crops:[0xd8b04a,0x86b03c,0xc9a640]},pen:{at:[-6,80],w:16,d:11},
-  animals:{goat:{n:9,col:[0xe8e0d0,0x5a4030,0x2a2420,0xb08860],sc:[0.55,0.6,0.62],horns:1,ears:1,sp:1.1,home:'pen'},
-   ox:{n:3,col:[0x9a6038,0xe0d2b8,0x6a4026],sc:[1.15,1.08,1.25],horns:1.4,ears:1,sp:0.9,home:'plough'},
-   donkey:{n:3,col:[0x8a837c,0x6e6660,0x9a8f84],sc:[0.8,0.98,0.95],horns:0,ears:1.8,sp:1.2,home:'market'}},
+  // lifelike goats, oxen and donkeys (engine/beasts3d.js)
+  animals:{goat:{n:9,col:[0xe8e0d0,0x5a4030,0x2a2420,0xb08860],hair:[0xd8d0c0,0x3a2a20,0x1c1814,0x8a6a48],hornCol:0x8a7a60,sc:[1,1,1],plan:'goat',sp:1.1,home:'pen'},
+   ox:{n:3,col:[0x9a6038,0xe0d2b8,0x6a4026],hair:[0x3a2418,0xb8a890,0x2a1810],sc:[1,1,1],plan:'ox',sp:0.9,home:'plough'},
+   donkey:{n:3,col:[0x8a837c,0x6e6660,0x9a8f84],hair:[0x3a3430,0x2a2420,0x4a4038],sc:[1,1,1],plan:'donkey',horns:0,sp:1.2,home:'market'}},
   props:{pot:0xb8643a,sack:0xe2d6b8,crate:0x9a6a3a,basket:0xc8a060,wood:0x7a5230}},
  // what people do at each kind of building once it stands: home, store, load (docks), water, trade, pray
  jobs:{house:'home',granary:'store',dock:'load',well:'water',market:'trade',temple:'pray',obelisk:'pray',sphinx:'pray',pyramid:'pray',columns:'trade',tower:'home'},

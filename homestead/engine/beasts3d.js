@@ -82,6 +82,74 @@ B.horse=function(T,o={}){
   add('wingTip'+L,join(outer),'w'+L+'2','wingTip')}
  return{parts,J}};
 
+/* ---------- other beasts of the farm and the field: donkey, ox, goat and boar ----------
+   Beasts3D.beast(THREE, {kind, s, y, z}) -> {parts, J}, moved by Beasts3D.pose like the horse. Each is drawn at its own natural size
+   (a donkey 1.2 tall at the withers, an ox 1.45, a goat 0.8, a boar 0.85). Colours: coat, dark, pale, hair, hoof, eye, horn. */
+B.beast=function(T,o={}){
+ const s=o.s||1,oy=o.y||0,oz=o.z||0,kind=o.kind||'goat';
+ const V=(x,y,z)=>new T.Vector3(x*s,y*s+oy,z*s+oz);
+ const blob=(x,y,z,r,sx=1,sy=1,sz=1,rx=0,a=12,b=8)=>{const g=new T.SphereGeometry(r*s,a,b);g.scale(sx,sy,sz);if(rx)g.rotateX(rx);const p=V(x,y,z);g.translate(p.x,p.y,p.z);return g};
+ const tube=(pts,r,w=1,n=12,ring=9)=>{const c=new T.CatmullRomCurve3(pts.map(p=>V(...p))),F=c.computeFrenetFrames(n,false),P=[],I=[],f=typeof r==='function'?r:()=>r;
+  for(let i=0;i<=n;i++){const t=i/n,q=c.getPointAt(t),rr=Math.max(.002,f(t))*s,A=F.normals[i],Bn=F.binormals[i];
+   for(let j=0;j<=ring;j++){const a=j/ring*TAU,u=Math.cos(a)*rr,v=Math.sin(a)*rr;const px=q.x+A.x*u+Bn.x*v,py=q.y+A.y*u+Bn.y*v,pz=q.z+A.z*u+Bn.z*v;P.push(q.x+(px-q.x)*w,py,pz)}}
+  for(let i=0;i<n;i++)for(let j=0;j<ring;j++){const a=i*(ring+1)+j,b=a+ring+1;I.push(a,a+1,b,a+1,b+1,b)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g};
+ const join=list=>{const gs=list.map(g=>{const q=g.index?g.toNonIndexed():g;if(!q.attributes.normal)q.computeVertexNormals();return q});const out=new T.BufferGeometry();
+  for(const a of['position','normal']){let n=0;gs.forEach(g=>n+=g.attributes[a].array.length);const arr=new Float32Array(n);let k=0;gs.forEach(g=>{arr.set(g.attributes[a].array,k);k+=g.attributes[a].array.length});out.setAttribute(a,new T.BufferAttribute(arr,3))}return out};
+ const cone=(x,y,z,r,h,rx=0,rz=0,n=7)=>{const g=new T.ConeGeometry(r*s,h*s,n);g.translate(0,h*s/2,0);g.rotateX(rx);g.rotateZ(rz);const p=V(x,y,z);g.translate(p.x,p.y,p.z);return g};
+ // a barrel of a body along z, deeper below than above
+ const body=(z0,z1,R,y,sx,deep,prof)=>{const pr=(prof||[[0,.05],[.04,.5],[.14,.82],[.32,.98],[.55,1],[.75,.96],[.9,.78],[.97,.45],[1,.05]]).map(([t,r])=>new T.Vector2(Math.max(.002,r*R),z0+(z1-z0)*t));
+  const g=new T.LatheGeometry(new T.SplineCurve(pr).getPoints(22),16),p=g.attributes.position;
+  for(let i=0;i<p.count;i++){const x=p.getX(i),yy=p.getY(i),z=p.getZ(i);let Y=z;Y*=Y<0?deep:.95;p.setXYZ(i,-x*sx*s,(y+Y)*s+oy,yy*s+oz)}g.computeVertexNormals();return g};
+ const P=Object.assign({
+  donkey:{H:1.2,b:[-.7,.66,.3,.86,.9,1.2],sh:[.13,.8,.47],kn:[.13,.42,.49],hip:[.14,.88,-.5],hk:[.14,.38,-.62],leg:[.11,.05,.045],hoof:[.05,.06,.075],neck:[[0,.78,.5],[0,1.06,.64],[0,1.3,.78]],nr:[.22,.12],head:[0,1.32,.8],tail:[0,.98,-.7]},
+  ox:{H:1.45,b:[-.88,.82,.46,1.0,.92,1.25],sh:[.2,.9,.6],kn:[.2,.44,.62],hip:[.22,.98,-.62],hk:[.22,.4,-.78],leg:[.17,.08,.07],hoof:[.075,.09,.1],neck:[[0,.98,.66],[0,1.1,.86],[0,1.2,1.0]],nr:[.36,.24],head:[0,1.22,1.02],tail:[0,1.28,-.86]},
+  goat:{H:.8,b:[-.42,.42,.21,.58,.82,1.2],sh:[.085,.55,.3],kn:[.085,.3,.31],hip:[.09,.6,-.3],hk:[.09,.27,-.38],leg:[.06,.03,.026],hoof:[.028,.034,.045],neck:[[0,.58,.3],[0,.74,.38],[0,.88,.45]],nr:[.11,.065],head:[0,.9,.47],tail:[0,.66,-.42]},
+  boar:{H:.85,b:[-.62,.58,.31,.56,.9,1.05],sh:[.13,.48,.42],kn:[.13,.26,.43],hip:[.14,.52,-.44],hk:[.14,.24,-.52],leg:[.1,.045,.04],hoof:[.04,.05,.05],neck:[[0,.56,.46],[0,.62,.58],[0,.64,.66]],nr:[.29,.23],head:[0,.64,.68],tail:[0,.66,-.62]}}[kind]);
+ const J={s,y:oy,z:oz,neck:V(...P.neck[0]),head:V(...P.head),tail:V(...P.tail),shoulder:[V(-P.sh[0],P.sh[1],P.sh[2]),V(P.sh[0],P.sh[1],P.sh[2])],knee:[V(-P.kn[0],P.kn[1],P.kn[2]),V(P.kn[0],P.kn[1],P.kn[2])],
+  hip:[V(-P.hip[0],P.hip[1],P.hip[2]),V(P.hip[0],P.hip[1],P.hip[2])],hock:[V(-P.hk[0],P.hk[1],P.hk[2]),V(P.hk[0],P.hk[1],P.hk[2])]};
+ const parts=[],add=(name,geo,seg,col)=>parts.push({name,geo,seg,col});
+ const[z0,z1,R,by,sx,deep]=P.b;
+ // the body, and the shoulders and haunches that show through it
+ const extra=[];if(kind==='ox')extra.push(blob(0,by+R*.72,z1-.32,R*.55,.95,.62,1.15),blob(0,by-R*.8,z1-.12,R*.42,.4,.9,.8));   // the hump over the withers, the dewlap
+ if(kind==='boar')extra.push(blob(0,by+R*.5,z1-.22,R*.75,1,.9,1));   // the boar's great shoulders
+ add('body',join([body(z0,z1,R,by,sx,deep),blob(P.hip[0]*.8,P.hip[1]+.02,P.hip[2]-.02,R*.62,.62,1.05,1.05),blob(-P.hip[0]*.8,P.hip[1]+.02,P.hip[2]-.02,R*.62,.62,1.05,1.05),blob(P.sh[0]*.8,P.sh[1]+R*.25,P.sh[2]+.02,R*.55,.55,1.1,.85),blob(-P.sh[0]*.8,P.sh[1]+R*.25,P.sh[2]+.02,R*.55,.55,1.1,.85),...extra]),'body','coat');
+ // the neck
+ add('neck',join([tube(P.neck,t=>P.nr[0]+(P.nr[1]-P.nr[0])*t,kind==='boar'?.95:.72,10,12),blob(...P.head,P.nr[1]*1.05,.8,1,1)]),'neck','coat');
+ // the head, made around its joint h
+ const h=P.head,H=(x,y,z)=>[x,h[1]+y,h[2]+z];
+ if(kind==='donkey'){add('head',join([blob(...H(0,.02,.04),.14,.85,.95,1),blob(...H(0,-.08,.06),.13,.75,.85,1.05),tube([H(0,0,.08),H(0,-.14,.24),H(0,-.27,.38)],t=>.11-.02*t,.8,8,10)]),'head','coat');
+  add('muzzle',join([blob(...H(0,-.29,.4),.095,.88,.82,.95),blob(...H(0,-.34,.34),.07,.75,.6,.9)]),'head','pale');
+  add('ears',join([cone(...H(.06,.13,-.02),.05,.34,-.3,-.2,7),cone(...H(-.06,.13,-.02),.05,.34,-.3,.2,7)]),'head','coat');
+  add('mane',join(Array.from({length:7},(_,i)=>{const t=i/6;return blob(0,P.neck[0][1]+.08+t*.5,P.neck[0][2]-.03+t*.31,.05,.5,1.4,.9,-.6)})),'neck','hair')}
+ if(kind==='ox'){add('head',join([blob(...H(0,.04,.02),.2,1.05,.9,.95),tube([H(0,0,.06),H(0,-.14,.2),H(0,-.27,.3)],t=>.15+.01*t,.95,8,10),blob(...H(.2,.04,-.02),.07,1.4,.55,.35,0),blob(...H(-.2,.04,-.02),.07,1.4,.55,.35,0)]),'head','coat');
+  add('muzzle',join([blob(...H(0,-.3,.33),.13,1.05,.75,.75)]),'head','dark');
+  if(o.horns!==0)add('horns',join([tube([H(.14,.12,.0),H(.3,.14,.02),H(.38,.27,.06),H(.34,.4,.08)],t=>.045*(1-t*.75)+.004,1,10,7),tube([H(-.14,.12,.0),H(-.3,.14,.02),H(-.38,.27,.06),H(-.34,.4,.08)],t=>.045*(1-t*.75)+.004,1,10,7)]),'head','horn')}
+ if(kind==='goat'){add('head',join([blob(...H(0,.02,.02),.075,.8,.9,1),tube([H(0,0,.04),H(0,-.08,.13),H(0,-.15,.2)],t=>.06-.018*t,.75,8,9),blob(...H(.075,.02,-.01),.035,.3,.7,1.4),blob(...H(-.075,.02,-.01),.035,.3,.7,1.4)]),'head','coat');
+  add('beard',tube([H(0,-.13,.13),H(0,-.2,.11),H(0,-.26,.1)],t=>.022*(1-t*.6)+.004,.7,6,7),'head','hair');
+  add('muzzle',blob(...H(0,-.16,.2),.04,.9,.8,.9),'head','dark');
+  if(o.horns!==0)add('horns',join([tube([H(.03,.07,.02),H(.05,.15,-.04),H(.07,.17,-.13),H(.08,.12,-.2)],t=>.02*(1-t*.7)+.003,1,10,6),tube([H(-.03,.07,.02),H(-.05,.15,-.04),H(-.07,.17,-.13),H(-.08,.12,-.2)],t=>.02*(1-t*.7)+.003,1,10,6)]),'head','horn')}
+ if(kind==='boar'){add('head',join([tube([H(0,.02,-.04),H(0,-.04,.14),H(0,-.12,.32),H(0,-.16,.42)],t=>.22-.14*t,.9,10,10),cone(...H(.1,.12,-.02),.05,.12,-.4,-.5,6),cone(...H(-.1,.12,-.02),.05,.12,-.4,.5,6)]),'head','coat');
+  add('muzzle',(()=>{const g=new T.CylinderGeometry(.075*s,.08*s,.05*s,14);g.rotateX(Math.PI/2+.3);const q=V(...H(0,-.165,.44));g.translate(q.x,q.y,q.z);return g})(),'head','pale');
+  add('horns',join([tube([H(.065,-.15,.32),H(.1,-.12,.38),H(.1,-.04,.4)],t=>.018*(1-t*.7)+.003,1,6,6),tube([H(-.065,-.15,.32),H(-.1,-.12,.38),H(-.1,-.04,.4)],t=>.018*(1-t*.7)+.003,1,6,6)]),'head','horn');
+  add('mane',join(Array.from({length:10},(_,i)=>cone(0,by+R*.86-i*.012,z1-.12-i*.1,.03,.12-i*.004,-.3,0,5))),'body','hair')}
+ add('eyes',join(kind==='boar'?[blob(...H(.09,.05,.12),.018,.6,1,1),blob(...H(-.09,.05,.12),.018,.6,1,1)]:kind==='ox'?[blob(...H(.14,.03,.08),.028,.6,1,1),blob(...H(-.14,.03,.08),.028,.6,1,1)]:[blob(...H(P.H*.075,.03,.06),.02,.6,1,1),blob(...H(-P.H*.075,.03,.06),.02,.6,1,1)]),'head','eye');
+ // legs: upper and lower, with a hoof (the boar's are small and split)
+ const[lr0,lr1,lr2]=P.leg,[hr0,hr1,hh]=P.hoof;
+ for(const k of[0,1]){const sg=k?1:-1,L=k?'R':'L',x=sg*P.sh[0],xh=sg*P.hip[0],kz=P.kn[2],hz=P.hk[2],fy=hh+.015;
+  add('arm'+L,join([tube([[x,P.sh[1]+.02,P.sh[2]],[x,(P.sh[1]+P.kn[1])/2,P.sh[2]+.01],[x,P.kn[1],kz]],t=>lr0-(lr0-lr1)*t,.85,6,9),blob(x,(P.sh[1]*.6+P.kn[1]*.4),P.sh[2],lr0*.85,.8,1.4,1)]),'f'+L,'coat');
+  add('shin'+L,join([blob(x,P.kn[1],kz,lr1*1.15,.95,1,1),tube([[x,P.kn[1],kz],[x,fy+.05,kz+.01],[x,fy,kz+.03]],t=>lr1-(lr1-lr2)*t,1,5,8)]),'f'+L+'2','coat');
+  add('hoof'+L,(()=>{const g=new T.CylinderGeometry(hr0*s,hr1*s,hh*s,10);const q=V(x,hh/2,kz+.035);g.translate(q.x,q.y,q.z);return g})(),'f'+L+'2','hoof');
+  add('thigh'+L,join([blob(xh,P.hip[1]-.04,P.hip[2]+.02,lr0*1.6,.7,1.3,1.1),tube([[xh,P.hip[1]-.05,P.hip[2]+.02],[xh,(P.hip[1]+P.hk[1])/2,(P.hip[2]+hz)/2],[xh,P.hk[1],hz]],t=>lr0*1.05-(lr0*1.05-lr1)*t,.85,6,9)]),'h'+L,'coat');
+  add('hshin'+L,join([blob(xh,P.hk[1],hz,lr1*1.15,.9,1,1.15),tube([[xh,P.hk[1],hz],[xh,fy+.05,hz+.06],[xh,fy,hz+.08]],t=>lr1-(lr1-lr2)*t,1,5,8)]),'h'+L+'2','coat');
+  add('hhoof'+L,(()=>{const g=new T.CylinderGeometry(hr0*s,hr1*s,hh*s,10);const q=V(xh,hh/2,hz+.085);g.translate(q.x,q.y,q.z);return g})(),'h'+L+'2','hoof')}
+ // tails: a tuft on a cord for donkey and ox, a little flag for the goat, a thin twist for the boar
+ const t0=P.tail;
+ if(kind==='goat')add('tail',join([blob(t0[0],t0[1]+.03,t0[2]-.02,.04,.7,1.4,.7,-.6)]),'tail','coat');
+ else if(kind==='boar')add('tail',tube([t0,[0,t0[1]-.05,t0[2]-.06],[.03,t0[1]-.12,t0[2]-.05],[0,t0[1]-.16,t0[2]-.08]],.012,1,8,5),'tail','coat');
+ else{const L=P.H*(kind==='ox'?.62:.5);add('tail',join([tube([t0,[0,t0[1]-L*.4,t0[2]-.06],[0,t0[1]-L,t0[2]-.05]],t=>.035-.012*t,1,8,6),blob(0,t0[1]-L-.06,t0[2]-.05,.06,.75,1.6,.75)]),'tail','hair')}
+ return{parts,J}};
+
 /* ---------- the joints, every frame ---------- */
 const smooth=x=>x*x*(3-2*x);
 B.pose=function(T,J,q,out){
@@ -107,7 +175,7 @@ B.pose=function(T,J,q,out){
  const sw=q.tail||0;about(body,J.tail,-(q.tailLift||0)-.05*walk,sw,0,g('tail'));
  // wings: folded flat along the back, or open; open wings flap up and down and the hand folds on the way up
  const op=q.wing||0,flap=q.flap||0,fold=q.fold||0;
- for(const k of[0,1]){const sg=k?1:-1,p=J.wing[k],w=J.wrist[k];
+ for(const k of J.wing?[0,1]:[]){const sg=k?1:-1,p=J.wing[k],w=J.wrist[k];
   const yaw=sg*(1-op)*1.5,roll=-(1-op)*1.05,dih=sg*(op*flap-(1-op)*.12);
   const W=g('w'+(k?'R':'L'));W.copy(body).multiply(tmp.makeTranslation(sg*(1-op)*.25*J.s,-(1-op)*.05*J.s,0)).multiply(tmp.makeTranslation(p.x,p.y,p.z)).multiply(Q.makeRotationY(yaw)).multiply(R.makeRotationZ(dih)).multiply(B._m.makeRotationX(roll)).multiply(tmp.makeTranslation(-p.x,-p.y,-p.z));
   about(W,w,0,sg*(op*fold*.7+(1-op)*.08),-sg*(op*fold*.5+(1-op)*.05),g('w'+(k?'R':'L')+'2'))}
