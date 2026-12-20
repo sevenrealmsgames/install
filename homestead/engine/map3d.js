@@ -264,7 +264,7 @@ M3.setProgress=function(p){unlocked=Math.max(1,Math.min(NL,p.unlocked));best=p.b
 
 /* ---------- page elements pinned to 3D spots ---------- */
 // items: {html, level, side, up} or {html, at:'village'} or {html, pos:[x,y,z]}
-M3.setOverlay=function(items){const root=opts.overlay;root.textContent='';overlayItems=items.map(it=>{const w=document.createElement('div');w.className='jo';w.innerHTML=it.html;root.appendChild(w);
+M3.setOverlay=function(items){const root=opts.overlay;root.textContent='';overlayItems=items.map(it=>{const w=document.createElement('div');w.className='jo';w.style.transition='opacity .35s';w.innerHTML=it.html;root.appendChild(w);
  let p;if(it.at&&it.at.startsWith('foe:')&&foeObjs[it.at.slice(4)])p=foeObjs[it.at.slice(4)].tag;else if(it.at&&it.at.startsWith('prop:')&&propObjs[it.at.slice(5)])p=propObjs[it.at.slice(5)].tag;else if(it.at=='village'){p=M3.villageSpot.clone();if(VC){p.x=riverX(VC.u)-VC.side*riverW(VC.u)*0.55;p.y=riverY(VC.u)}p.y+=it.up||12}else if(it.pos)p=new T.Vector3(...it.pos);else{const q=markerPos(it.level),d=dirAt(it.level)+Math.PI/2;
   p=q.clone();p.x+=Math.sin(d)*(it.side||0);p.z+=Math.cos(d)*(it.side||0);p.y+=it.up!=null?it.up:3.4;if(it.side)p.y=groundH(p.x,-p.z)+(it.up!=null?it.up:2)}
  return{el:w,p,foe:it.at&&it.at.startsWith('foe:')?it.at.slice(4):'',shown:true,z:-1}});kick()};
@@ -327,10 +327,20 @@ M3.propIds=()=>Object.keys(propObjs);
 M3.foeKinds=()=>Object.keys(foeObjs);
 
 const _pv=new T.Vector3();
-function pinOverlay(){const far=Math.min(scene.fog.far*0.8,260*zoom);for(const o of overlayItems){_pv.copy(o.p).project(cam);const d=o.p.distanceTo(cam.position);
- const vis=_pv.z<1&&d<far&&Math.abs(_pv.x)<1.15&&_pv.y<1.1&&_pv.y>-1.2;if(vis!==o.shown){o.el.style.display=vis?'':'none';o.shown=vis}if(!vis)continue;
+let edgeR=0,edgeN=0;   // how much of the right-hand edge the round buttons cover
+function pinOverlay(){const far=Math.min(scene.fog.far*0.8,260*zoom);if(!edgeR||++edgeN>60){edgeN=0;const b=opts.view.parentElement&&opts.view.parentElement.querySelector('.vzoom'),r=b&&b.getBoundingClientRect();edgeR=r&&r.width?Math.max(1,W-(r.left-opts.view.getBoundingClientRect().left)+8):1}
+ for(const o of overlayItems){_pv.copy(o.p).project(cam);const d=o.p.distanceTo(cam.position);
+ if(o.hw==null&&o.el.firstElementChild)o.hw=o.el.firstElementChild.offsetWidth/2||null;   // half the sign's width, measured once it is on screen
+ const vis=_pv.z<1&&d<far&&Math.abs(_pv.x)<1.15&&_pv.y<1.1&&_pv.y>-1.2&&(_pv.x+1)/2*W+(o.hw||0)*clamp(110/d,0.55,1.15)<W-edgeR;if(vis!==o.shown){o.el.style.display=vis?'':'none';o.shown=vis}if(!vis)continue;
  const x=(_pv.x+1)/2*W,y=(1-_pv.y)/2*H,k=clamp(110/d,0.55,1.15);o.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${k.toFixed(3)})`;
- const z=10000-Math.round(d*10);if(z!==o.z){o.el.style.zIndex=z;o.z=z}}}
+ const z=10000-Math.round(d*10);if(z!==o.z){o.el.style.zIndex=z;o.z=z}o.sx=x;o.sy=y;o.k=k;o.d=d}
+ // names that would lie on top of each other: the nearer one stays, the further one fades; names that ask for something always stay
+ const lab=overlayItems.filter(o=>o.shown);if(lab.length<2)return;const kept=[];
+ lab.sort((a,b)=>(b.can|0)-(a.can|0)||a.d-b.d);
+ for(const o of lab){if(o.w==null){const e=o.el.firstElementChild||o.el;o.w=e.offsetWidth;o.h=e.offsetHeight;o.can=!!o.el.querySelector('.can,.jvil,.jfoe');o.lab=!!o.el.querySelector('.vlab')}
+  const w=o.w*o.k/2,r=[o.sx-w,o.sy-o.h*o.k,o.sx+w,o.sy];let hit=false;
+  if(o.lab&&!o.can)for(const q of kept)if(r[0]<q[2]-4&&r[2]>q[0]+4&&r[1]<q[3]-3&&r[3]>q[1]+3){hit=true;break}
+  if(hit!==!!o.hid){o.hid=hit;o.el.style.opacity=hit?'0':'';o.el.style.pointerEvents=hit?'none':''}if(!hit)kept.push(r)}}
 
 /* ---------- camera: follows the path, rises and tilts with it ---------- */
 const SMX=[];{for(let i=0;i<PS.length;i++){let s=0,n=0;for(let j=Math.max(0,i-80);j<Math.min(PS.length,i+80);j+=4){s+=PS[j].x;n++}SMX.push(s/n)}}

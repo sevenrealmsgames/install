@@ -288,7 +288,7 @@ canvas.foe3d{width:100%;height:100%;display:block}
 .vbanner{pointer-events:auto;background:linear-gradient(#f3dca4,#d8b56c);color:#3a2408;border:3px solid #7a4a12;border-radius:14px;padding:6px 20px 8px;box-shadow:0 6px 0 #5a3408,0 10px 20px #0008;text-align:center;min-width:220px}
 .vbanner small{display:block;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#7a4a12}
 .vbanner b{display:block;font:400 28px/1.1 Marcellus,serif}
-.vbanner span{font-size:15px}
+.vbanner span{font-size:15px;white-space:nowrap}
 .vbanner.swap{animation:vbs .5s}
 @keyframes vbs{0%{transform:rotateX(90deg)}60%{transform:rotateX(-12deg)}100%{transform:none}}
 .vstats{pointer-events:auto;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
@@ -379,6 +379,7 @@ canvas.foe3d{width:100%;height:100%;display:block}
 .jover{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
 .jo{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;will-change:transform}
 .jo>*{pointer-events:auto;position:absolute;left:0;top:0;transform:translate(-50%,-100%)}
+.jo:has(>.jn.cur){z-index:99999!important}   /* the level to play next is never hidden behind a sign */
 .jn{min-width:48px;height:42px;min-height:0;padding:0 10px;border-radius:21px;font-size:21px;font-weight:700;background:linear-gradient(#fff6c8,#f0c24a);color:#3a2408;border:3px solid #7a4a12;box-shadow:0 4px 0 #5a3408,0 6px 12px #0008}
 .jn.cur{background:linear-gradient(#fff,#ffd54a);border-color:#fff;animation:vncur 1s ease-in-out infinite alternate}
 .jn:disabled{background:linear-gradient(#e0d8c8,#a89c88);color:#5a5040;border-color:#6a604e;opacity:.92;cursor:default}
@@ -401,6 +402,9 @@ canvas.foe3d{width:100%;height:100%;display:block}
 .vlab.lock{background:#06102ab8;border-color:#8a7a5a;color:#d8d0c0;font-size:14px;text-align:center;padding:3px 10px}
 .vlab small{display:block;font-size:12px;opacity:.85}
 .vfar .vlab.lock{display:none}
+.vlab .sn{display:none}
+@media(max-width:560px){.vfar .vlab:not(.can){font-size:0;width:16px;height:16px;padding:0;border-radius:50%}.vfar .vlab .ln,.vfar .vlab i{display:none}.vfar .vlab .sn{display:inline}}   /* phones, from afar: dots, and short names for what can be restored; full names when you zoom in */
+.finale{font:400 clamp(22px,4.4vw,30px)/1.2 Marcellus,Georgia,serif;color:var(--gold);margin:2px 0 12px;text-shadow:0 2px 0 #0009}
 .jfoe{min-height:0;padding:3px 12px 4px;border-radius:12px;background:linear-gradient(#ff6b4a,#c0281c);color:#fff;border:2px solid #ffe0a0;font:700 16px system-ui,sans-serif;box-shadow:0 4px 10px #0008;animation:pulse2 .8s infinite alternate;line-height:1.1}
 .jfoe small{display:block;font-size:11px;font-weight:600;opacity:.95}
 /* 3D board: the flat look steps aside; the board element keeps taps, rings, labels and the kittens */
@@ -618,6 +622,9 @@ header{position:relative;padding-right:calc(max(4vw,16px) + 170px)}header .kit{p
 @keyframes tmr{to{box-shadow:0 0 0 3px #ffd36a66,0 0 22px #ffcf4acc;transform:translateY(-2px)}}
 #title .tm .ficon,.vmeta .ficon{font-style:normal}
 .vzoom .vmeta{position:relative;font-size:24px}
+.cal{display:inline-flex;flex-direction:column;align-items:center;width:1.15em;border-radius:.18em;background:#fffaf0;box-shadow:0 .06em 0 #0004,inset 0 -.05em 0 #d8d0c0;overflow:hidden;line-height:1;vertical-align:middle;flex:none}
+.cal i{display:block;width:100%;background:#e0403a;color:#fff;font:700 .3em/1.45 'Atkinson Hyperlegible',system-ui,sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.04em;text-align:center}
+.cal b{display:block;color:#2a2a2a;font:700 .56em/1.2 'Atkinson Hyperlegible',system-ui,sans-serif;padding-bottom:.04em}
 .vzoom .vmeta.ready{animation:tmr 1.2s ease-in-out infinite alternate}
 @media (max-width:560px){#title .tm{padding:6px 10px;font-size:20px;min-height:46px}#title .tm b{font-size:12px}#title .tmeta{gap:6px}}
 /* ---------- daily treasure ---------- */
@@ -851,6 +858,10 @@ html .play .boost .bgrid .bb.ready{animation-delay:var(--pd,0s)!important}html .
 /* charm sets */
 .festm .fi svg{width:34px;height:34px;display:block}.fset{display:flex;justify-content:center;gap:14px;margin:0 0 12px}.fset svg{width:54px;height:54px}
 .strike{position:fixed;z-index:6;pointer-events:none;will-change:transform}.strike svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 8px #000a)}
+</style>
+<style>
+/* praise words and points, above the board (see wordAt) */
+#words{position:fixed;inset:0;z-index:8;pointer-events:none;overflow:hidden}#words .float,#words .callout{position:fixed}
 </style>
 </head>
 <body>
@@ -1345,9 +1356,12 @@ function party(lv,near){if(RM)return;const now=performance.now();if(now-partyT<(
  for(let i=0;i<rockets;i++){const x=rb.left+rb.width*(.12+.76*Math.random());shoot(x,rb.bottom+10,x+(Math.random()-.5)*50,rb.top+rb.height*(.02+.3*Math.random()),lv>=3?1:.8,null,i*(lv>=3?11:14))}
  if(lv>=2){const n=lv>=3?20:12,H=Math.max(300,rb.height);FX.popper(Math.max(6,rb.left),rb.bottom-rb.height*.12,1,H,n,lv>=3?46:28);FX.run(1,()=>{},()=>FX.popper(Math.min(innerWidth-6,rb.right),rb.bottom-rb.height*.12,-1,H,n,lv>=3?46:28),7)}
  if(lv>=3)FX.confetti(innerWidth/2,-10,innerWidth,90)}
-function floatText(t,r,c,big,ch=1){const e=document.createElement('div');e.className='float'+(big?' big':'')+' c'+Math.min(4,ch);e.textContent=t;e.style.left=(c+.5)*12.5+'%';e.style.top=(r+.5)*12.5+'%';B.appendChild(e);setTimeout(()=>e.remove(),1200)}
-function callout(t,lvl=1){B.querySelectorAll('.callout').forEach(x=>x.remove());const e=document.createElement('div');e.className='callout'+(t.length>14?' long':'');e.innerHTML=`<i></i><span>${t}</span>`;B.appendChild(e);SFX.callout(lvl);
- const rb=B.getBoundingClientRect();sparkle(rb.left+rb.width/2,rb.top+rb.height*.42,8+lvl*2,'#ffe58a');setTimeout(()=>e.remove(),1400)}
+// praise words and points sit on a layer of their own above the board, so the board's edge never cuts them off, and they stay on the screen
+const WL=document.createElement('div');WL.id='words';document.body.appendChild(WL);
+function wordAt(e,x,y){e.style.left=x+'px';e.style.top=y+'px';WL.appendChild(e);const w=e.offsetWidth/2,h=e.offsetHeight/2;e.style.left=Math.max(w+6,Math.min(innerWidth-w-6,x))+'px';e.style.top=Math.max(h+6,Math.min(innerHeight-h-6,y))+'px'}
+function floatText(t,r,c,big,ch=1){const e=document.createElement('div');e.className='float'+(big?' big':'')+' c'+Math.min(4,ch);e.textContent=t;const[x,y]=cxy(r,c);wordAt(e,x,y);setTimeout(()=>e.remove(),1200)}
+function callout(t,lvl=1){WL.querySelectorAll('.callout').forEach(x=>x.remove());const e=document.createElement('div');e.className='callout'+(t.length>14?' long':'');e.innerHTML=`<i></i><span>${t}</span>`;SFX.callout(lvl);
+ const rb=B.getBoundingClientRect();wordAt(e,rb.left+rb.width/2,rb.top+rb.height*.42);sparkle(rb.left+rb.width/2,rb.top+rb.height*.42,8+lvl*2,'#ffe58a');setTimeout(()=>e.remove(),1400)}
 // camera shake: a few decaying jolts, stronger for bigger moments
 function shake(big){if(RM)return;if(window.Board3D&&Board3D.on)Board3D.shake(big);const f=document.querySelector('.frame'),a=4+7*Math.min(2,big),k=[];
  for(let i=0;i<=8;i++){const d=a*(1-i/8);k.push({transform:i==8?'none':`translate(${(i%2?-1:1)*d*(.6+Math.random()*.4)}px,${(Math.random()-.5)*d}px) rotate(${(Math.random()-.5)*d*.08}deg)`})}
@@ -1459,7 +1473,7 @@ async function clearSet(kill,creates){
  // praise grows with the cascade; a five-in-a-row or a big single clear earns a word too
  if(chain>=3)callout(['Great!','Amazing!','Magnificent!','Spectacular!','Legendary!'][Math.min(chain-3,4)],chain-1);
  if(chain==4)party(2);else if(chain==6)party(3);
- else if(!B.querySelector('.callout')){if(creates.some(x=>x.s==3))callout('Amazing!',2);else if(n>=6)callout('Great!',1)}
+ else if(!WL.querySelector('.callout')){if(creates.some(x=>x.s==3))callout('Amazing!',2);else if(n>=6)callout('Great!',1)}
  if(chain>=3||n>=8)shake(Math.min(1.6,.35*(chain-2)+(n>=8?.6:0)));
  let sr=0,sc=0;for(const k of kill){const[r,c]=k.split(',').map(Number);sr+=r;sc+=c}for(const cr of creates){sr+=cr.r;sc+=cr.c}
  floatText('+'+gain,sr/n,sc/n,gain>=600,chain);
@@ -1544,7 +1558,7 @@ async function combo(a,b){const s=[a.s,b.s].sort(),kill=new Set(),add=(r,c)=>{if
 async function trySwap(a,b){
  if(busy||over||!a||!b||Math.abs(a.r-b.r)+Math.abs(a.c-b.c)!==1)return;
  if(!movable(a)||!movable(b)){SFX.swapNo();setSel(null);const x=movable(a)?b:a;
-  tip(x.t==-5?'Marble blocks can\'t be moved. Make matches right next to them to crack them.':x.t==-6?'Pharaoh statues can\'t be moved. Make matches right next to them to collect them.':x.lock?'Wrapped charms can\'t be moved. Match them where they sit to unwrap them.':x.t==-2?'Stone blocks can\'t be moved. Break them with glowing, blast or star charms, or a power-up.':'Golden feathers can\'t be moved. Make matches right next to them to free them.');return}
+  tip(x.t==-5?'Marble blocks can\'t be moved. Make matches right next to them to crack them.':x.t==-6?'Pharaoh statues can\'t be moved. Make matches right next to them to collect them.':x.lock?'Wrapped charms can\'t be moved. Match them where they sit to unwrap them.':x.t==-2?'Stone blocks can\'t be moved. Break them with charged, blast or star charms, or a power-up.':'Golden feathers can\'t be moved. Make matches right next to them to free them.');return}
  busy=true;unhint();setSel(null);chain=0;made=0;tip('');const wasSp=sp(a)||sp(b);
  const prev=undoS;snap();SFX.swap();swapG(a,b);await sleep(SW+20);
  if(sp(a)&&sp(b)){useMove();await combo(a,b);await resolve(null)}
@@ -1597,14 +1611,13 @@ async function winLevel(){
   moves=0;hud();await sleep(350);chain=0;const kill=new Set(tiles().filter(sp).map(o=>o.r+','+o.c));if(kill.size){await clearSet(kill,[]);await resolve(null)}await sleep(300)}
  busy=false;SFX.win();fireworks();
  const nx=BO.find(b=>after<b.need);
- showCard(`${CAT}<h2>Level ${lv+1} complete!</h2><div class="stars" id="wstars">${[0,1,2].map(()=>'<span>★</span>').join('')}</div>
+ showCard(`${CAT}<h2>Level ${lv+1} complete!</h2>${lv+1>=LV.length?'<p class="finale">You have finished all 200 levels. Magnificent!</p>':''}<div class="stars" id="wstars">${[0,1,2].map(()=>'<span>★</span>').join('')}</div>
  <div class="wbar" data-p="${Math.max(6,Math.min(100,left/L.m/.2857*100))}"><i></i>${STH.map(m=>`<b style="left:${m}%">★</b>`).join('')}</div><p class="wlab">${left?`Goal reached with <b>${left}</b> ${left==1?'move':'moves'} to spare`:'Goal reached with your very last move!'}</p>
  <p>Score ${score.toLocaleString()} · ${COINI} <b class="count" data-to="${earn}">0</b> coins earned</p>
- ${first?'<p><span class="bonusb">First-try bonus: +20 coins!</span></p>':''}${streak>0?streakWinHTML():''}
+ ${first?'<p><span class="bonusb">First-try bonus: +20 coins!</span></p>':''}${streak>0&&lv+1<LV.length?streakWinHTML():''}
  ${gotP.length?`<p class="small">Power-ups: ${gotP.join(', ')}</p>`:nx?`<p class="small">${nx.need-after} more ★ to unlock the ${nx.name}.</p>`:''}
  ${wk}${mw}${rh}${chestsHTML()}${canBuild()?'<p class="small"><b>You have enough coins to restore a building on the village map!</b></p>':''}
- <div class="row">${lv+1<LV.length?'<button class="main" data-go="next">Next level</button>':''}<button data-go="again">Play again</button><button data-go="menu">Journey map</button></div>
- ${lv+1>=LV.length?'<p style="margin-top:14px">You have finished all 200 levels. Magnificent!</p>':''}`);winBar()}
+ <div class="row">${lv+1<LV.length?'<button class="main" data-go="next">Next level</button>':''}<button data-go="again">Play again</button><button data-go="menu">Journey map</button></div>`);winBar()}
 // level-end meter: the bar fills, and each star lights up (with a chime and a shower of sparkles) as the bar reaches it
 const STH=[4,30,70];
 function winBar(){const w=card.querySelector('.wbar');if(!w)return;const p=+w.dataset.p,fill=w.querySelector('i'),marks=[...w.querySelectorAll('b')],big=[...card.querySelectorAll('#wstars span')];
@@ -1629,7 +1642,8 @@ function outOfMoves(){const rl=lostOnce||battle?'':raceStep(false);lostOnce=true
 const MS=(k,v)=>{try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}};
 const dayNo=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};
 const pickBO=()=>{const ub=BO.filter(b=>totalStars()>=b.need);return ub.length?ub[Math.floor(Math.random()*ub.length)]:null};
-const METABTNS=`<button data-go="daily" class="tm tm-d">📅<b>Daily treasure</b><em class="dbadge"></em></button><button data-go="album" class="tm tm-a">📖<b>Treasure album</b><em class="abadge"></em></button><button data-go="fest" class="tm tm-f"><i class="ficon">🎉</i><b>Festival</b><em class="fbadge"></em></button>`;
+const CALI=()=>{const d=new Date();return `<span class="cal" aria-hidden="true"><i>${d.toLocaleString('en',{month:'short'})}</i><b>${d.getDate()}</b></span>`};
+const METABTNS=`<button data-go="daily" class="tm tm-d">${CALI()}<b>Daily treasure</b><em class="dbadge"></em></button><button data-go="album" class="tm tm-a">📖<b>Treasure album</b><em class="abadge"></em></button><button data-go="fest" class="tm tm-f"><i class="ficon">🎉</i><b>Festival</b><em class="fbadge"></em></button>`;
 function toast(h){const e=document.createElement('div');e.className='toast';e.innerHTML=h;document.body.appendChild(e);setTimeout(()=>e.classList.add('out'),3200);setTimeout(()=>e.remove(),3800)}
 
 // daily treasure: a gift a day for seven days, the seventh a golden chest; and a daily conveyor puzzle
@@ -1698,12 +1712,12 @@ function festCard(){const F=festNow(),left=7-((dayNo()+3)%7);
 
 // badges on the title, map and panel buttons
 function metaTick(){const F=festNow(),r=dailyReady();
- document.querySelectorAll('.dbadge').forEach(e=>e.textContent=r?'Ready!':'');document.querySelectorAll('[data-go=daily]').forEach(b=>b.classList.toggle('ready',r));
+ document.querySelectorAll('.dbadge').forEach(e=>e.textContent=r?'Ready!':'');{const c=CALI();document.querySelectorAll('.cal').forEach(e=>{if(e.outerHTML!=c)e.outerHTML=c})}document.querySelectorAll('[data-go=daily]').forEach(b=>b.classList.toggle('ready',r));
  document.querySelectorAll('.abadge').forEach(e=>e.textContent=albumNew?'New!':album.length+'/'+ART.length*6);document.querySelectorAll('[data-go=album]').forEach(b=>b.classList.toggle('ready',!!albumNew));
  document.querySelectorAll('.fbadge').forEach(e=>e.textContent=fest.got>=FMS.length?'🏆':fest.n+'/'+FMS[fest.got]);document.querySelectorAll('.ficon').forEach(e=>e.textContent=F[2]);festMeter()}
 document.querySelectorAll('.vzoom').forEach(z=>{const st=z.querySelector('[data-go=settings]');
  [['daily','📅','Daily treasure'],['album','📖','Treasure album'],['fest','🎉','Festival']].forEach(([g,ic,lab])=>{const b=document.createElement('button');b.dataset.go=g;b.className='vmeta';b.title=lab;b.setAttribute('aria-label',lab);
-  b.innerHTML=(g=='fest'?'<i class="ficon">🎉</i>':ic)+(g=='daily'?'<em class="dbadge"></em>':g=='album'?'<em class="abadge"></em>':'<em class="fbadge"></em>');z.insertBefore(b,st||null)})});
+  b.innerHTML=(g=='fest'?'<i class="ficon">🎉</i>':g=='daily'?CALI():ic)+(g=='daily'?'<em class="dbadge"></em>':g=='album'?'<em class="abadge"></em>':'<em class="fbadge"></em>');z.insertBefore(b,st||null)})});
 {const fm=document.getElementById('festm');if(fm)fm.addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();festCard()}});if(fm)fm.addEventListener('click',()=>festCard())}
 
 // after a level win: the daily puzzle bonus, a golden chest for the very first win, now and then a treasure card
@@ -1891,7 +1905,7 @@ function start(n,rel=false,bt=null){
  if(catLvl){need.cat=catLvl;[...Array(N).keys()].filter(c=>exitR[c]>3).sort(()=>Math.random()-.5).slice(0,Math.min(2,catLvl)).forEach((c,j)=>{let r=j?0:Math.min(3,exitR[c]-3);while(hole[r][c])r++;const o=g[r][c];o.t=-4;o.s=7;o.lock=0;o.hp=0;paint(o)})}
  festMeter();gift=[];if(plain){const gs=[[],[1],[1],[1,4],[1,4],[1,4]][Math.min(streak,5)],pool=tiles().filter(o=>o.t>=0&&!o.s&&!o.lock).sort(()=>Math.random()-.5);
   gs.forEach((k,i)=>{const o=pool[i];if(!o)return;if(k==3){o.t=-1;o.s=3}else o.s=k==1?(Math.random()<.5?1:2):4;paint(o);gift.push(o)})}
- if(plain&&setN&&!ld('newset',0)){MS('newset',1);setTimeout(()=>catSay('New charms this time! They match just the same.',6500),3600)}
+ if(plain&&setN&&!ld('newset',0)){MS('newset',1);const at=lv;setTimeout(()=>{if(lv==at&&!battle&&!over)catSay('New charms this time! They match just the same.',6500)},3600)}
  wowPair=null;wowOn=plain&&lv==0&&!best[0]&&!fails[0];if(wowOn)setTimeout(()=>catSay('Welcome! Swap two charms to line up three the same.',6500),3600);
  if(battle&&FOES[bt].kind=='relic'){[...Array(48).keys()].sort(()=>Math.random()-.5).slice(0,12).forEach(i=>{const o=g[i>>3][i&7];o.t=-3;o.s=6;o.lock=0;paint(o)});need.relic=12;battle.total=12}
  if(!findMove()||runs().length)shuffleSync();
@@ -1903,16 +1917,16 @@ function chipsFor(L){let s='';if(L.col)for(const t in L.col)s+=`<span class="chi
  if(L.lock)s+=`<span class="chip">${LOCKI}<b>${L.lock.length}</b> wrapped</span>`;if(L.stone)s+=`<span class="chip">${STONEI}<b>${L.stone.length}</b> stones</span>`;
  if(L.marble)s+=`<span class="chip">${MARBI}<b>${L.marble.length}</b> marble</span>`;if(L.bust)s+=`<span class="chip">${BUSTI}<b>${L.bust.length}</b> statues</span>`;if(L.cats)s+=`<span class="chip">${CATI}<b>${L.cats}</b> kittens</span>`;
  if(L.score)s+=`<span class="chip"><b>${L.score.toLocaleString()}</b> points</span>`;return s}
-const STREAKG=['','a free glowing charm','a free glowing charm','a glowing charm and a blast charm','a glowing charm and a blast charm','a glowing charm and a blast charm'];
+const STREAKG=['','a free charged charm','a free charged charm','a charged charm and a blast charm','a charged charm and a blast charm','a charged charm and a blast charm'];
 const streakHTML=()=>`<div class="streak"><b>🔥 Win streak</b>${[1,2,3,4,5].map(i=>`<span class="pip ${streak>=i?'on':''}">${GIFTI}</span>`).join('')}</div><p class="small">${streak>=1?`Streak gift: you start with ${STREAKG[Math.min(streak,5)]}!`:'Win levels in a row to start with free special charms.'}</p>`;
-const streakWinHTML=()=>`<div class="streak won"><b>🔥 ${streak} in a row!</b>${[1,2,3,4,5].map(i=>`<span class="pip ${streak>=i?'on':''} ${Math.min(streak,5)==i?'new':''}">${GIFTI}</span>`).join('')}</div><p class="small">${streak>=5?'Top streak! Your next level starts with a glowing charm and a blast charm.':`Your next level starts with ${STREAKG[streak]}. Win again for more!`}</p>`;
+const streakWinHTML=()=>`<div class="streak won"><b>🔥 ${streak} in a row!</b>${[1,2,3,4,5].map(i=>`<span class="pip ${streak>=i?'on':''} ${Math.min(streak,5)==i?'new':''}">${GIFTI}</span>`).join('')}</div><p class="small">${streak>=5?'Top streak! Your next level starts with a charged charm and a blast charm.':`Your next level starts with ${STREAKG[streak]}. Win again for more!`}</p>`;
 function intro(n){withSet(setOf(n),()=>introCard(n))}
 function introCard(n){const L=LV[n],parts=[];
  if(L.col)parts.push('collect '+Object.entries(L.col).map(([t,v])=>`<b>${v} ${NAMES[t]}</b>`).join(' and '));
  if(L.urns)parts.push(`dig up <b>${L.urns.length} buried jars</b> by clearing the sand inside each dotted outline`);
  else if(L.sand)parts.push('clear <b>all the sand</b> by making matches on top of it');
  if(L.lock)parts.push(`unwrap <b>${L.lock.length} wrapped charms</b> by matching them where they sit`);
- if(L.stone)parts.push(`break <b>${L.stone.length} stone blocks</b> with glowing, blast or star charms${L.hp>1?' (banded stones take two hits)':''}`);
+ if(L.stone)parts.push(`break <b>${L.stone.length} stone blocks</b> with charged, blast or star charms${L.hp>1?' (banded stones take two hits)':''}`);
  if(L.marble)parts.push(`break <b>${L.marble.length} marble blocks</b> by matching right next to them${L.mhp.some(v=>v>1)?' (gold corners take two hits)':''}`);
  if(L.bust)parts.push(`collect <b>${L.bust.length} pharaoh statues</b> by matching right next to them`);
  if(L.cats)parts.push(`bring <b>${L.cats} temple kittens</b> down to the green arrows at the bottom`);
@@ -2221,7 +2235,7 @@ function renderJourney(){const props3=!!(window.Map3D&&Map3D.setProps&&window.TH
    if(props3){pl.push({id:'b'+i,kind:'basket',level:i,side:i%10==4?7:-7,state:ready?'ready':'locked'});
     items.push({at:'prop:b'+i,html:`<button class="b3 ${ready?'ready':''}" data-go="basket" data-n="${i}" ${ready?'':'disabled'} aria-label="${ready?'Collect this basket':'Basket: finish level '+(i+1)+' to collect it'}" title="${ready?'Collect this basket!':'Finish level '+(i+1)+' to collect this basket'}">${ready?'<span>Collect!</span>':''}</button>`})}
    else items.push({level:i,side:i%10==4?7:-7,up:0.3,html:`<button class="basket ${ready?'ready':''}" data-go="basket" data-n="${i}" ${ready?'':'disabled'} aria-label="${ready?'Collect this basket':'Basket: finish level '+(i+1)+' to collect it'}" title="${ready?'Collect this basket!':'Finish level '+(i+1)+' to collect this basket'}">${BASKET}</button>`})}}
- for(let a=0;a<=Math.min(7,fr+1);a++)items.push({level:a*25,side:a%2?-11:11,up:5,html:`<div class="jsign"><small>${Map3D.regionName(a).toUpperCase()}</small>${CH[a]}</div>`});
+ for(let a=0;a<=Math.min(7,fr+1);a++)items.push({level:a*25,side:a%2?-11:11,up:5,clear:1,html:`<div class="jsign"><small>${Map3D.regionName(a).toUpperCase()}</small>${CH[a]}</div>`});
  for(let a=0;a<=fr;a++)if(best[a*25+24])if(props3){const c=got.includes('s'+a);pl.push({id:'s'+a,kind:'statue',level:a*25+24,side:-9,state:c?'claimed':'ready'});
   items.push({at:'prop:s'+a,html:c?`<div class="b3 done" title="Golden statue of ${CH[a]}"></div>`:`<button class="b3 ready" data-go="statue" data-n="${a}" aria-label="Claim the golden statue"><span>Claim</span></button>`})}
  else items.push({level:a*25+24,side:-9,up:0.3,html:got.includes('s'+a)?`<div class="statue" title="Golden statue of ${CH[a]}">${STATUE}</div>`:`<button class="statue ready" data-go="statue" data-n="${a}" aria-label="Claim the golden statue">${STATUE}<span>Claim</span></button>`});
@@ -2230,7 +2244,7 @@ function renderJourney(){const props3=!!(window.Map3D&&Map3D.setProps&&window.TH
  FOES.forEach((f,i)=>{if(!foeReady(i))return;const at=Math.min(fr*25+[5,11,17,21][i],n-1);
   if(foes3){fl.push({id:f.id,level:Math.min(199,fr*25+[5,11,17,21][i]),side:i%2?-12:12});items.push({at:'foe:'+f.id,html:`<button class="jfoe" data-go="foe" data-n="${i}" aria-label="Battle the ${f.name}">Fight!<small>${f.name}</small></button>`});return}
   items.push({level:at,side:i%2?-12:12,up:0.2,html:`<button class="roam" style="animation-duration:${7+i*1.7}s;animation-delay:${-i*2}s" data-go="foe" data-n="${i}" aria-label="Battle the ${f.name}" title="${f.name}">${f.svg}</button>`})});
- items.push({at:'village',up:13,html:`<button class="jvil" data-go="village" aria-label="Visit the village">Village&nbsp;▸<small>${cityPct()}% rebuilt</small></button>`});
+ items.push({at:'village',up:13,clear:'edge',html:`<button class="jvil" data-go="village" aria-label="Visit the village">Village&nbsp;▸<small>${cityPct()}% rebuilt</small></button>`});
  if(foes3)Map3D.setFoes(fl);
  if(props3)Map3D.setProps(pl);
  Map3D.setOverlay(items);
@@ -2270,11 +2284,11 @@ function refreshMap(){if(!JRN.hidden){if(inVillage3D())village3D(mapCh);else ren
 const inVillage3D=()=>!!(jOK&&Map3D.village&&Map3D.village.active);
 const vList=()=>BLD.map((b,i)=>({id:i,style:b.s,stage:bld[i]||0,open:bOpen(i)}));
 function vOverlay(){Map3D.setOverlay((Map3D.yard?Map3D.yard().map(b=>({pos:b.pos,html:`<div class="blab">${b.mend?'🔨 Tap to mend':'⛵ Put me in the river'}</div>`})):[]).concat(BLD.map((b,i)=>{const st=bld[i]||0,ch=Math.floor(i/3),open=bOpen(i),can=open&&st<3&&coins>=bcost(i);
- return{pos:Map3D.village.plotTop(i),html:open?`<button class="vlab${can?' can':''}" data-go="bld" data-n="${i}" aria-label="${b.n}, stage ${st} of 3${can?', ready to restore':''}">${can?'<b>!</b>':''}${b.n} <i>${'★'.repeat(st)}${'☆'.repeat(3-st)}</i></button>`:`<div class="vlab lock">${b.n}<small>Opens in ${CH[ch]}</small></div>`}})))}
+ return{pos:Map3D.village.plotTop(i),clear:'edge',html:open?`<button class="vlab${can?' can':''}" data-go="bld" data-n="${i}" aria-label="${b.n}, stage ${st} of 3${can?', ready to restore':''}">${can?'<b>!</b>':''}<span class="ln">${b.n}</span><span class="sn">${b.sn||b.n}</span> <i>${'★'.repeat(st)}${'☆'.repeat(3-st)}</i></button>`:`<div class="vlab lock">${b.n}<small>Opens in ${CH[ch]}</small></div>`}})))}
 function village3D(ch,riseId){worldBehind(false);hideCard();VIL.hidden=true;const opening=JRN.hidden;JRN.hidden=false;document.body.style.overflow='hidden';if(opening||!musT)playTune('village');
  if(opening)renderJourney();
  Map3D.village.set(vList(),riseId);vOverlay();
- const b=$('jban');b.innerHTML=`<small>Your village · by the river</small><b>${THEME_VILLAGE.name}</b><span>${cityPct()}% rebuilt · drag to look around, or pick up a boat</span>`;
+ const b=$('jban');b.innerHTML=`<small>Your village</small><b>${THEME_VILLAGE.name}</b><span>${cityPct()}% rebuilt · drag to explore</span>`;
  $('jstats').innerHTML=`<span>${COINI}<b>${coins.toLocaleString()}</b></span><span>★ <b>${totalStars()}</b></span><span title="How much of your village is rebuilt">Rebuilt <b>${cityPct()}%</b></span>`;$('jrace').innerHTML='';
  $('jbar').innerHTML=`<button class="main" data-go="jmap">◀ Back to the journey</button><button data-go="pick" data-n="${Math.min(unlocked,200)-1}">▶ Play level ${Math.min(unlocked,200)}</button>${inGame&&!over?'<button data-go="game">Back to my game</button>':''}`;
  sndTxt();if(!Map3D.village.active)Map3D.village.enter({focus:riseId,onBuilding:id=>{pendingChests=[];bcard(id)}})}
@@ -2319,7 +2333,7 @@ function how(){showCard(`<h2>How to play</h2><div class="howg">
  <div>${SANDI}<p><b>Sand</b> clears when you match on top of it. Darker sand needs more matches.</p></div>
  <div>${URNI}<p><b>Buried jars</b> are dug up when all the sand in their dotted outline is cleared.</p></div>
  <div>${LOCKI}<p><b>Wrapped charms</b> can't move. Match them where they sit to unwrap them.</p></div>
- <div>${STONEI}<p><b>Stone blocks</b> only break from glowing, blast or star charms, combos and power-ups.</p></div>
+ <div>${STONEI}<p><b>Stone blocks</b> only break from charged, blast or star charms, combos and power-ups.</p></div>
  <div>${MARBI}<p><b>Marble blocks</b> crack when you match right next to them. Gold corners mean two hits.</p></div>
  <div>${BUSTI}<p><b>Pharaoh statues</b> are collected when you match right next to them.</p></div>
  <div>${CATI}<p><b>Temple kittens</b> need rescuing. Bring them down to the green arrows at the bottom.</p></div>
@@ -2328,7 +2342,8 @@ function how(){showCard(`<h2>How to play</h2><div class="howg">
  <div><svg viewBox="0 0 100 100"><path d="M56 6 26 54h20l-8 40 36-54H52Z" fill="#bfe9ff" stroke="#2f6fd6" stroke-width="4" stroke-linejoin="round"/></svg><p><b>Leftover moves</b> turn into lightning strikes when you win, for bonus points.</p></div>
  <div>${COINI}<p><b>Coins</b> come from wins, chests, baskets and statues. Spend them on 5 extra moves or on power-ups.</p></div>
  <div><svg viewBox="-80 -100 160 110">${BART.temple}</svg><p><b>Rebuild the city</b>: spend coins on the village map to restore buildings, stage by stage.</p></div>
- <div>${SV_JACKAL}<p><b>Creatures</b> roam the village map. Click one to battle it for monster chests.</p></div>
+ <div>${SV_JACKAL}<p><b>Monsters</b> roam the journey map. Tap one to battle it: in a battle the charms are attacks, and every match strikes the monster. Win for monster chests.</p></div>
+ <div>${icon(2)}<p><b>New charms</b> now and then: some levels bring river fish, honeybees, seashells and more. They match just the same.</p></div>
  <div>${BOAT('#ff7ab8')}<p><b>${RACE_TH.name}s</b>: start one from the map. Every ★ you win moves your boat, and the first three win prizes.</p></div>
  </div><div class="row"><button class="main" data-go="${inGame&&!over?'close':'menu'}">Got it</button></div>`,'wide')}
 

@@ -25,31 +25,39 @@ const THEME_VILLAGE={
  // pointed ears, long hair, cloaks, and the back half of a horse
  people:{skin:[0xe8b48c,0xd8a078,0xf0c8a4,0xb87a50],cloth:[0x3f7a4c,0x5a7a3a,0x2f6a6a,0x7a5a34,0x8a3a2c,0x4a5a8a],hair:[0x8a3c14,0x4a2c18,0xb8743a,0x2a1c14],accent:[0xb8c4cc,0xd8b464,0x8a9aa4],kilt:0x5a4a30,
   props:{jar:0xc8d2d8,basket:0xb08a4e,sack:0xc8b488,tool:0x6a4a2a,staff:0x7a5a34},
-  kind(p){p.k=p.i%11===5&&!p.kid?'centaur':p.i%4===0||p.i%4===3?'dwarf':'elf';const c=this.cloth[(p.i*7+3)%6];
-   if(p.k==='dwarf')return p.sc=p.kid?.5:.8,p.sp*=.85,{kilt:c,legs:0x4a3622,beard:[0xb0521c,0x6a3a1c,0xd89a50,0xd8d4cc,0x8a3c14][p.i%5],hair:[0xb0521c,0x6a3a1c,0xd89a50,0xd8d4cc,0x8a3c14][p.i%5],metal:0xb8c4cc,horse:0};
-   if(p.k==='centaur')return p.sc=1.12,p.sp*=1.35,{kilt:c,legs:0,hair:[0x3a2418,0x8a5a30][p.i%2],beard:0x3a2418,horse:[0x8a5a34,0xc8b49a,0x4a3426][(p.i/11|0)%3],metal:0xb8c4cc};
-   return p.sc*=p.kid?1:1.07,{cloth:[0x3f7a4c,0x5f8a44,0x2f6a6a,0x6a8a7a][p.i%4],kilt:[0x3f7a4c,0x5f8a44,0x2f6a6a,0x6a8a7a][p.i%4],legs:0x5a4a34,hair:[0xe8c878,0xd8d8d0,0xb87a3c,0x4a3020][(p.i>>1)%4],beard:0,metal:0xd8e2ea,horse:0}},
-  parts(T,{merge}){const cyl=(a,b,h,y,n=7)=>{const g=new T.CylinderGeometry(a,b,h,Math.min(n,8));g.translate(0,y,0);return g},sph=(r,y,sx=1,sy=1,sz=1,z=0)=>{const g=new T.SphereGeometry(r,8,5);g.scale(sx,sy,sz);g.translate(0,y,z);return g},at=(g,x,y,z,rx=0,ry=0,rz=0)=>g.applyMatrix4(new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),new T.Vector3(1,1,1))),cone=(r,h,n=7)=>new T.ConeGeometry(r,h,n),two=f=>merge([f(-1),f(1)]);
-   const C=p=>p.k==='centaur',D=p=>p.k==='dwarf',E=p=>p.k==='elf',trouser=()=>merge([cyl(.1,.085,.62,-.3,8),sph(.1,-.8,1,.7,1.5,.05)]),hoofed=()=>merge([cyl(.13,.085,.5,-.22,8),cyl(.07,.06,.46,-.66,7),cyl(.08,.1,.12,-.9,8)]),sleeve=()=>merge([cyl(.1,.085,.4,-.18,8),sph(.11,0)]);
-   return[['tunic',merge([cyl(.262,.212,.54,1.36,12),sph(.262,1.6,1,.47,.87)]),'kilt',null,true],['belt',cyl(.222,.222,.07,1.14,12),'accent',null,true],
-    ['sleeveL',sleeve(),'kilt',[-.3,1.62,0],true,'armL'],['sleeveR',sleeve(),'kilt',[.3,1.62,0],true,'armR'],
-    ['hoseL',trouser(),'legs',[-.11,.9,0],false,'legL',p=>!C(p)],['hoseR',trouser(),'legs',[.11,.9,0],false,'legR',p=>!C(p)],
-    // dwarves: broad shoulders, great beards, caps of leather or steel with a little lamp
-    ['belly',sph(.31,1.28,1.05,.95,.95,.03),'kilt',null,true,null,D],['beard',merge([sph(.17,1.78,1,.8,.8,.1),at(cone(.18,.52,9),0,1.54,.17,Math.PI-.18)]),'beard',null,true,null,p=>D(p)&&!p.woman&&!p.kid],['braids',two(s=>merge([sph(.06,1.82).translate(s*.2,0,.05),cyl(.05,.035,.4,1.62,6).translate(s*.22,0,.08)])),'hair',null,true,null,p=>D(p)&&p.woman],
-    ['cap',merge([at(new T.SphereGeometry(.205,12,6,0,6.2832,0,1.5),0,1.985,-.015),cyl(.225,.225,.05,2.0,12)]),'metal',null,true,null,p=>D(p)&&p.i%8<4],['nose',sph(.055,1.91,1,1,1,.185),'skin',null,true,null,D],
-    // elves: pointed ears, long hair and a cloak
-    ['earsLong',two(s=>at(cone(.05,.26,6),s*.23,2.02,-.02,0,0,s*-.95)),'skin',null,true,null,p=>!D(p)],['hairLong',merge([sph(.188,1.98,1.02,.95,1.06,-.025),cyl(.15,.2,.62,1.68,10).translate(0,0,-.1)]),'hair',null,true,null,p=>E(p)],['cloak',at(new T.CylinderGeometry(.2,.46,1.35,12,1,true,Math.PI*.62,Math.PI*.76),0,.98,-.03),'cloth',null,false,null,p=>E(p)&&p.i%3!==1],
-    // centaurs: a horse's body behind, four walking legs and a tail
-    ['barrel',merge([sph(.36,.98,.92,.92,1.75,-.5),sph(.3,1.0,.9,1,.85,0),sph(.33,1.0,.96,1,.95,-.95)]),'horse',null,false,null,C],['foreL',hoofed(),'horse',[-.14,.92,.02],false,'legL',C],['foreR',hoofed(),'horse',[.14,.92,.02],false,'legR',C],['hindL',hoofed(),'horse',[-.16,.92,-1.05],false,'legR',C],['hindR',hoofed(),'horse',[.16,.92,-1.05],false,'legL',C],['tail',at(cone(.1,.85,7),0,.78,-1.36,Math.PI-.3),'hair',null,false,null,C]]}},
+  kind(p){p.k=p.i%11===5&&!p.kid?'centaur':p.i%4===0||p.i%4===3?'dwarf':'elf';const c=this.cloth[(p.i*7+3)%6],boot=[0x4a3020,0x3a2a1c,0x5a4028][p.i%3];
+   // dwarves: short in the leg and broad; elves: tall and slender; centaurs ride on a horse's body
+   if(p.k==='dwarf')return p.sc=p.kid?.58:.98,p.legs=p.kid?.68:.66,p.wide=1.26,p.sp*=.85,{kilt:c,torso:c,cloth:c,legs:0x4a3622,shoe:boot,beard:[0xb0521c,0x6a3a1c,0xd89a50,0xd8d4cc,0x8a3c14][p.i%5],hair:[0xb0521c,0x6a3a1c,0xd89a50,0xd8d4cc,0x8a3c14][p.i%5],metal:0xb8c4cc,horse:0};
+   if(p.k==='centaur')return p.sc=1.06,p.sp*=1.35,{kilt:c,torso:c,legs:0,hair:[0x3a2418,0x8a5a30][p.i%2],beard:0x3a2418,horse:[0x8a5a34,0xc8b49a,0x4a3426][(p.i/11|0)%3],hoof:0x2a2420,metal:0xb8c4cc};
+   const e=[0x3f7a4c,0x5f8a44,0x2f6a6a,0x6a8a7a][p.i%4];return p.sc*=p.kid?1:1.07,p.wide=.93,{cloth:e,kilt:e,torso:e,legs:0x5a4a34,shoe:boot,hair:[0xe8c878,0xd8d8d0,0xb87a3c,0x4a3020][(p.i>>1)%4],beard:0,metal:0xd8e2ea,horse:0}},
+  centaur:{who:p=>p.k==='centaur',s:.8,z:-.56},
+  // clothes and the rest, made on the engine's standing body (engine/villagers3d.js); a part named like one of the engine's replaces it
+  parts(T,{cyl,sph,merge,limb,two}){const at=(g,x,y,z,rx=0,ry=0,rz=0)=>g.applyMatrix4(new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),new T.Vector3(1,1,1))),cone=(r,h,n=8)=>new T.ConeGeometry(r,h,n);
+   const C=p=>p.k==='centaur',D=p=>p.k==='dwarf',E=p=>p.k==='elf';
+   // a cloth that hangs open behind: drawn on both sides
+   const both=g=>{const a=g.toNonIndexed(),b=a.clone(),q=b.attributes.position.array,n=b.attributes.normal.array;for(let i=0;i<q.length;i+=9)for(let k=0;k<3;k++){const t=q[i+3+k];q[i+3+k]=q[i+6+k];q[i+6+k]=t;const u=n[i+3+k];n[i+3+k]=n[i+6+k];n[i+6+k]=u}for(let i=0;i<n.length;i++)n[i]=-n[i];return merge([a,b])};
+   const arm=k=>{const x=k?1:-1;return{sl:limb([x*.205,1.55,0],[x*.215,1.25,-.01],.058,.05),fs:limb([x*.215,1.255,-.01],[x*.22,1.05,.005],.05,.045)}};
+   return[['belt',merge([cyl(.162,.162,.065,1.0,16),at(new T.BoxGeometry(.07,.06,.03),0,1.0,.105)]),'accent',null,0,'torso'],
+    ['sleeveL',arm(0).sl,'kilt',null,0,'armL'],['sleeveR',arm(1).sl,'kilt',null,0,'armR'],
+    ['cuffL',arm(0).fs,'kilt',null,0,'armL2',p=>!D(p)],['cuffR',arm(1).fs,'kilt',null,0,'armR2',p=>!D(p)],
+    ['bootL',limb([-.1,.32,.012],[-.1,.1,0],.062,.05),'shoe',null,0,'legL2'],['bootR',limb([.1,.32,.012],[.1,.1,0],.062,.05),'shoe',null,0,'legR2'],
+    // dwarves: a round belly under the tunic, great beards, braids, caps of leather or steel, and a big nose
+    ['belly',sph(.14,1.15,1.0,.85,.7,.015),'kilt',null,0,'torso',D],
+    ['beard',merge([sph(.1,1.775,1.05,.9,.8,.055),at(cone(.12,.4,10),0,1.57,.085,Math.PI-.15),sph(.05,1.83,1.6,.6,.8,.09)]),'beard',null,0,'head',p=>D(p)&&!p.woman&&!p.kid],
+    ['braids',two(s=>merge([sph(.05,1.8,1,1,1,.02,s*.11),limb([s*.115,1.78,.02],[s*.125,1.56,.05],.04,.026,7)])),'hair',null,0,'head',p=>D(p)&&p.woman],
+    ['cap',merge([at(new T.SphereGeometry(.128,14,7,0,6.2832,0,1.55),0,1.885,-.01),cyl(.136,.136,.035,1.895,14),at(cyl(.025,.03,.05,0),0,1.98,.12,1.2)]),'metal',null,0,'head',p=>D(p)&&p.i%8<4],
+    ['nose',sph(.034,1.835,.9,1,1.3,.112),'skin',null,0,'head',D],
+    // elves: pointed ears, long hair, a cloak
+    ['ears',two(s=>at(cone(.024,.15,6),s*.112,1.89,-.01,-.2,0,-s*1.05)),'skin',null,0,'head',p=>!D(p)],
+    ['hairLong',merge([sph(.123,1.9,.97,.97,1.07,-.016),limb([0,1.86,-.07],[0,1.58,-.1],.095,.075,10),two(s=>limb([s*.08,1.86,-.03],[s*.09,1.66,-.03],.04,.03,7))]),'hair',null,0,'head',p=>E(p)],
+    ['cloak',both(at(new T.CylinderGeometry(.2,.29,1.02,14,2,true,Math.PI*.7,Math.PI*.6),0,1.08,-.035)),'cloth',null,0,'chest',p=>E(p)&&p.i%3!==1],
+    ['clasp',sph(.03,1.6,1,1,.6,.09),'accent',null,0,'chest',p=>E(p)&&p.i%3!==1]]}},
  // life in the meadow: barley, herbs and berry bushes, unicorns in the paddock, ponies at the plough, winged horses by the market
  life:{fields:{angles:[-50,-25,0,25,50],r:101,w:17,d:11,soil:0x5a4028,crops:[0xd8bc5a,0x6fae5a,0x8a7ad0]},pen:{at:[-6,80],w:18,d:12},
-  animals:{goat:{n:6,col:[0xfffefa,0xf2f4f8,0xfaf4ec],sc:[.78,1.04,.92],horns:0,ears:1.2,sp:1.1,home:'pen',unicorn:1},   // the engine's grazing herd: here, unicorns
-   ox:{n:3,col:[0x9a6a3c,0xd8c4a0,0x5a3c28],sc:[.9,1.0,1.0],horns:0,ears:1,sp:1,home:'plough',mane:1},
-   donkey:{n:3,col:[0xf4f6fa,0xd8dce4,0xb8a890],sc:[.85,1.12,1],horns:0,ears:1.2,sp:1.1,home:'market',winged:1}},
-  // what these animals have that the engine's don't: a single horn, a mane, folded wings (d is the animal's settings above)
-  parts(T,{sph,cylG,mergeG}){const horn=new T.ConeGeometry(.045,.62,7);horn.rotateX(.55);horn.translate(0,.72,.66);const mane=mergeG([0,1,2,3,4].map(i=>sph(.11,.5,1.15,.9,0,.5-i*.12,.2-i*.11)));
-   const wing=s=>mergeG([0,1,2,3,4].map(i=>{const g=new T.SphereGeometry(1,8,5);g.scale(.035,.13,.46-.05*i);g.rotateX(-.34-i*.1);g.translate(s*(.44+.02*i),1.48-i*.12,-.22-i*.05);return g}));
-   return[['headHorn',horn,0xffe6a0,[0,1.2,.62],d=>d.unicorn],['headMane',mane,0xd4dce8,[0,1.2,.62],d=>d.unicorn||d.winged],['headMane2',mane.clone(),0x3a281c,[0,1.2,.62],d=>d.mane],['wingL',wing(-1),0xffffff,null,d=>d.winged],['wingR',wing(1),0xffffff,null,d=>d.winged]]},
+  // unicorns in the paddock, ponies at the plough, winged horses by the market: all the engine's lifelike horse (engine/beasts3d.js)
+  animals:{goat:{n:6,col:[0xfdfdfb,0xf2f4f8,0xf6f0e6],hair:[0xeef2fa,0xdfe6f2,0xf4ead6],sc:[1.12,1.12,1.12],plan:'horse',sp:1.25,home:'pen',unicorn:1,hoof:0x9a9080},
+   ox:{n:3,col:[0x9a6a3c,0xd8c4a0,0x5a3c28],hair:[0x3a2418,0xf0e6cc,0x1c120c],sc:[.86,.86,.86],plan:'horse',sp:1,home:'plough'},
+   donkey:{n:3,col:[0xf4f6fa,0xd8dce4,0xc8b8a0],hair:[0xdde4ee,0x9aa4b4,0x6a5440],sc:[1.15,1.15,1.15],plan:'horse',sp:1.1,home:'market',winged:1}},
   props:{pot:0xc8d2d8,sack:0xc8b488,crate:0x8a6a44,basket:0xb08a4e,wood:0x7a5a3a}},
  // what people do at each kind of building once it stands: home, store, load (the landing), water, trade, pray
  jobs:{dock:'load',burrow:'home',lodge:'home',camp:'home',torches:'home',school:'home',house:'home',tower:'home',beacon:'pray',pits:'store',forge:'store',vault:'store',yard:'store',
@@ -316,10 +324,12 @@ THEME_VILLAGE.world=function(C,{root,center,side,M3}){
   const crown=join([[0,12.6,0,2.9],[-2.2,11.6,.5,2.1],[2.2,11.9,-.3,2.3],[.4,11.8,-2,2.1],[-.7,12,1.9,1.9]].map((a,i)=>heap(...a,i+900,1.05,low?24:60))),leg=KIT.merge([rod([0,0,0],[.1,-1.7,.15],.7,0,.52),...[0,1,2,3,4].map(i=>rod([.1,-1.6,.15],[Math.sin(i*1.25-.1)*1.1,-2.9,Math.cos(i*1.25-.1)*1.2+.1],.34,0,.12))],eb),
    arm=(s,lamp)=>KIT.merge([rod([0,0,0],[s*1.3,-.7,.2],.42,0,.32),rod([s*1.3,-.7,.2],[s*1.5,-3,.8],.32,0,.22),...[-.4,0,.4].map(q=>rod([s*1.5,-3,.8],[s*1.5+q,-3.9,1.1-Math.abs(q)*.3],.14,0,.05,5)),...(lamp?[rod([s*1.5,-3.4,1],[s*1.5,-4.4,1],.04,6),P(sp(.42),5,[s*1.5,-4.9,1],[0,0,0],[1,1.25,1]),P(new T.ConeGeometry(.42,.4,7),6,[s*1.5,-4.35,1])]:[])],eb),AL=arm(-1,1),AR=arm(1,0);
   for(let i=0;i<3;i++){const g=new T.Group(),M=(q,p=[0,0,0])=>{const m=new T.Mesh(q.geo||q,q.geo?eb:leafM);m.position.set(...p);m.userData.cs=true;m.castShadow=C.tier>0;g.add(m);return m};M(bd);M(crown);const e={g,l:[M(leg,[-.75,2.95,0]),M(leg,[.75,2.95,0])],a:[M(AL,[-1,7,0]),M(AR,[1,7,0])],i,r:36,th:i*2.6+.5,sp:i===1?-.026:.03,w:1,st:0};e.l[0].scale.x=-1;g.scale.setScalar([1,.86,1.12][i]);root.add(g);if(i===2){const z=34,x=river(z)+side*(half(z)+6);g.position.set(cx+x,cy+gh(x,z),cz+z);g.rotation.y=Math.atan2(-x,-z)}EB.push(e)}}
- /* winged horses, riding the air above the trees' feet */
- const PG=[];{const hm=[mk(0xf6f8fc,{roughness:.6}),mk(0xc8d4e4),mk(0xe8c070)],P=KIT.part,rod=TB.rod,sp=(r,a=12,b=8)=>new T.SphereGeometry(r,a,b),hb=KIT.merge([P(sp(1),0,[0,0,0],[0,0,0],[.75,.78,1.7]),P(sp(.8),0,[0,.12,1.1]),rod([0,.3,1.3],[0,1.8,2.3],.55,0,.36),P(sp(.42),0,[0,1.95,2.6],[.5,0,0],[.85,.85,1.6]),...[-1,1].flatMap(s=>[P(new T.ConeGeometry(.12,.4,5),0,[s*.2,2.45,2.35]),rod([s*.45,-.4,1.2],[s*.5,-1.0,2.1],.2,0,.13),rod([s*.5,-1,2.1],[s*.5,-1.7,1.6],.13,0,.1),rod([s*.45,-.4,-1.2],[s*.5,-1.1,-2.1],.24,0,.14),rod([s*.5,-1.1,-2.1],[s*.5,-1.5,-3],.14,0,.1)]),...[0,1,2,3,4].map(i=>P(sp(.28,7,5),1,[0,2.35-i*.34,2.1-i*.24],[0,0,0],[.5,1.2,1])),rod([0,.2,-1.6],[0,-.5,-3.2],.3,1,.04),P(new T.BoxGeometry(1.2,.2,1.1),2,[0,.74,0])],hm),
-   wing=s=>KIT.merge([...Array.from({length:8},(_,i)=>{const g=new T.SphereGeometry(1,8,5);g.scale(.34,.05,1.5-.09*i);g.translate(s*(.6+i*.52),.06*i,-.55-.12*i);return P(g,i>5?1:0)}),rod([0,0,.2],[s*4.2,.5,-.3],.2,0,.08)],hm),WL=wing(-1),WR=wing(1);
-  for(let i=0;i<(low?1:3);i++){const g=new T.Group(),b=new T.Mesh(hb.geo,hm),l=new T.Mesh(WL.geo,hm),r=new T.Mesh(WR.geo,hm);l.position.set(-.5,.5,.3);r.position.set(.5,.5,.3);g.add(b,l,r);g.scale.setScalar(1.25);wood.add(g);PG.push({g,l,r,i,R:[66,82,56][i],y:[39,50,46][i],sp:[.11,-.085,.1][i],ph:i*2.1})}}
+ /* winged horses, riding the air above the trees' feet: the engine's lifelike horse (engine/beasts3d.js), wings open */
+ const PG=[];if(window.Beasts3D){const H=Beasts3D.horse(T,{wings:1,s:2.1,span:1.6}),cols={coat:0xf6f8fc,dark:0x9a96a4,hair:0xe4eaf4,hoof:0x8a8070,eye:0x0c0806,wing:0xffffff,wingTip:0xdce6f2},mats={};
+  for(const k in cols)mats[k]=mk(cols[k],{roughness:k==='eye'?.25:k==='hair'?.55:.62});
+  for(let i=0;i<(low?1:3);i++){const g=new T.Group(),inner=new T.Group();inner.position.y=-1.2*2.1;g.add(inner);
+   const ms=H.parts.map(q=>{const m=new T.Mesh(q.geo,mats[q.col]||mats.coat);m.matrixAutoUpdate=false;m.userData.cs=true;m.castShadow=C.tier>0;inner.add(m);return{m,seg:q.seg}});
+   wood.add(g);PG.push({g,ms,J:H.J,out:{},i,R:[66,82,56][i],y:[39,50,46][i],sp:[.11,-.085,.1][i],ph:i*2.1,glide:3+i*4})}}
 
  /* lamps of its own: the dwarves' gate and the spring in the plaza */
  const lamp=(c,i,d,x,y,z)=>{const l=new T.PointLight(c,i,d,1.1);l.position.set(x,y,z);l.userData.i=i;wood.add(l);return l},lights=low?[]:[lamp(0xffe0a0,90,90,0,12,0),lamp(0xffa850,190,90,gx*(GR-16),gy+10,gz*(GR-16))];
@@ -362,6 +372,13 @@ THEME_VILLAGE.world=function(C,{root,center,side,M3}){
    const p=dg.attributes.position;for(let i=0;i<N;i++){p.setX(i,p.getX(i)+Math.sin(t*.6+i*1.7)*dt*1.1);p.setY(i,Math.max(.8,p.getY(i)+Math.sin(t*.9+i*2.3)*dt*.8));p.setZ(i,p.getZ(i)+Math.cos(t*.5+i*1.3)*dt*1.1)}p.needsUpdate=true;
    for(const b of EB){const c=t*1.25+b.i*2;if(b.i<2){b.th+=dt*b.sp*b.w;const x=Math.cos(b.th)*b.r,z=Math.sin(b.th)*b.r,s=Math.sign(b.sp);b.g.position.set(cx+x,cy+Math.abs(Math.sin(c))*.16,cz+z);b.g.rotation.y=Math.atan2(-Math.sin(b.th)*s,Math.cos(b.th)*s);b.st+=dt;if(b.st>18){b.w=0;if(b.st>24)b.st=0}else b.w=Math.min(1,b.w+dt*.6);b.l[0].rotation.x=Math.sin(c)*.34*b.w;b.l[1].rotation.x=-Math.sin(c)*.34*b.w;b.g.rotation.z=Math.sin(c)*.025*b.w}
     b.a[0].rotation.x=Math.sin(c)*-.16*b.w;const wave=b.i===2||b.w<.2;b.a[1].rotation.z+=((wave?2.2+Math.sin(t*2.2)*.22:0)-b.a[1].rotation.z)*Math.min(1,dt*2);b.a[1].rotation.x=wave?0:Math.sin(c)*.16}
-   for(const h of PG){const a=t*h.sp+h.ph,s=Math.sign(h.sp),f=Math.sin(t*4.4+h.i*2),gl=.5+.5*Math.sin(t*.35+h.i);h.g.position.set(Math.cos(a)*h.R,h.y+Math.sin(t*.5+h.i*2)*4+f*-.25,Math.sin(a)*h.R);h.g.rotation.set(0,Math.atan2(-Math.sin(a)*s,Math.cos(a)*s),-.22*s);const w=f*.62*(.35+.65*gl)+.12;h.l.rotation.z=-w;h.r.rotation.z=w}}}};
+   // each winged horse beats its wings (the hand folds on the way up), glides now and then with its wings held out, and banks into its circle
+   for(const h of PG){const a=t*h.sp+h.ph,sg=Math.sign(h.sp),om=6.6,c=t*om+h.i*2;h.glide-=dt;if(h.glide<-3.2)h.glide=5+h.i*2+(h.i*7.3+t)%4;
+    h.gw=(h.gw||0)+((h.glide<0?1:0)-(h.gw||0))*Math.min(1,dt*1.6);const fl=1-h.gw;
+    const flap=fl*(.46*Math.sin(c)+.1)+h.gw*(.1+.03*Math.sin(t*1.3)),fold=fl*Math.max(0,Math.cos(c))*.55,lift=fl*-Math.sin(c)*.55;
+    h.g.position.set(Math.cos(a)*h.R,h.y+Math.sin(t*.5+h.i*2)*4+lift-h.gw*1.5,Math.sin(a)*h.R);h.g.rotation.set(0,Math.atan2(-Math.sin(a)*sg,Math.cos(a)*sg),0);
+    h.g.rotateZ(-.24*sg);h.g.rotateX(-.08+fl*.06*Math.cos(c)-h.gw*.04);
+    Beasts3D.pose(T,h.J,{tuck:1,wing:1,flap,fold,neck:.2+.05*Math.sin(c),head:.15,tail:Math.sin(t*1.9+h.i)*.18,tailLift:.95+.1*Math.sin(c),breathe:0},h.out);
+    for(const q of h.ms)q.m.matrix.copy(h.out[q.seg])}}}};
 window.THEME_VILLAGE=THEME_VILLAGE;
 })();

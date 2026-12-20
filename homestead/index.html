@@ -395,6 +395,7 @@ html #ov{background:radial-gradient(ellipse at 50% 38%,#1c4a34cc,#04100aeb 75%)}
 .jover{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
 .jo{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;will-change:transform}
 .jo>*{pointer-events:auto;position:absolute;left:0;top:0;transform:translate(-50%,-100%)}
+.jo:has(>.jn.cur){z-index:99999!important}   /* the level to play next is never hidden behind a sign */
 .jn{min-width:48px;height:42px;min-height:0;padding:0 10px;border-radius:21px;font-size:21px;font-weight:700;background:linear-gradient(#fff6c8,#e6bb4c);color:#3a2408;border:3px solid #7a4a12;box-shadow:0 4px 0 #5a3408,0 6px 12px #0008}
 .jn.cur{background:linear-gradient(#fff,#f7d370);border-color:#fff;animation:vncur 1s ease-in-out infinite alternate}
 .jn:disabled{background:linear-gradient(#e0d8c8,#9c927c);color:#524b3c;border-color:#615a49;opacity:.92;cursor:default}
@@ -417,6 +418,9 @@ html #ov{background:radial-gradient(ellipse at 50% 38%,#1c4a34cc,#04100aeb 75%)}
 .vlab.lock{background:#081810b8;border-color:#807457;color:#d8d0c0;font-size:14px;text-align:center;padding:3px 10px}
 .vlab small{display:block;font-size:12px;opacity:.85}
 .vfar .vlab.lock{display:none}
+.vlab .sn{display:none}
+@media(max-width:560px){.vfar .vlab:not(.can){font-size:0;width:16px;height:16px;padding:0;border-radius:50%}.vfar .vlab .ln,.vfar .vlab i{display:none}.vfar .vlab .sn{display:inline}}   /* phones, from afar: dots, and short names for what can be restored; full names when you zoom in */
+.finale{font:700 clamp(22px,4.4vw,30px)/1.2 Metamorphous,Georgia,serif;color:var(--gold);margin:2px 0 12px;text-shadow:0 2px 0 #0009}
 .jfoe{min-height:0;padding:3px 12px 4px;border-radius:12px;background:linear-gradient(#ff6b4a,#c0281c);color:#fff;border:2px solid #fae1a4;font:700 16px system-ui,sans-serif;box-shadow:0 4px 10px #0008;animation:pulse2 .8s infinite alternate;line-height:1.1}
 .jfoe small{display:block;font-size:11px;font-weight:600;opacity:.95}
 /* 3D board: the flat look steps aside; the board element keeps taps, rings, labels and the kittens */
@@ -723,6 +727,30 @@ header{position:relative;padding-right:calc(max(4vw,16px) + 170px)}header .kit{p
 /* charm sets */
 .festm .fi svg{width:34px;height:34px;display:block}.fset{display:flex;justify-content:center;gap:14px;margin:0 0 12px}.fset svg{width:54px;height:54px}
 .strike{position:fixed;z-index:6;pointer-events:none;will-change:transform}.strike svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 8px #000a)}
+/* the village and journey screens on a screen of middling width: the counters stay on one line, clear of the buttons down the side */
+@media (min-width:561px) and (max-width:1100px){.vstats{flex-wrap:nowrap}.vstats span{font-size:16px;padding:3px 9px}.vstats b{font-size:18px}.vstats .coin{width:22px;height:22px}.vbanner{min-width:0;max-width:46vw}.vbanner span{font-size:13px}}
+/* ...and on a phone turned on its side: a small sign, small counters, the side buttons in two columns, a slim bar at the bottom */
+@media (max-height:520px) and (min-width:561px){.vtop{padding:4px 8px;gap:6px}.vbanner{min-width:0;max-width:42vw;padding:2px 12px 4px;border-width:2px;box-shadow:0 3px 0 #5a3408,0 6px 12px #0008}.vbanner small,.vbanner span{display:none}.vbanner b{font-size:19px}
+ .vstats{gap:4px;flex-wrap:nowrap}.vstats span{font-size:13px;padding:2px 7px;border-width:1.5px}.vstats b{font-size:15px}.vstats .coin{width:16px;height:16px}
+ .vzoom,.vzoom:not(#x){grid-template-columns:repeat(2,auto);gap:4px;top:calc(50% + 14px);right:8px}.vzoom button,.vzoom button:not(#x){width:38px;min-height:38px;height:38px;font-size:18px;margin:0}
+ .vlab{font-size:12px;padding:2px 7px;border-width:1.5px}.vlab b{width:15px;height:15px;line-height:15px;font-size:11px;margin-right:3px}.jfoe{font-size:13px;padding:2px 8px}.jvil{font-size:16px;padding:3px 10px}
+ .vbar{padding:4px 8px calc(4px + env(safe-area-inset-bottom));gap:6px}.vbar button{min-width:0;padding:4px 12px;font-size:14px;min-height:36px}.vbar button.main{font-size:15px;min-width:0}}
+/* the title on a phone turned on its side: a smaller name, slimmer buttons, all of it on the screen */
+@media (max-height:520px) and (min-width:561px){#title{padding:6px 64px}#title .tkick,#title .tchest{display:none}#title h1 .t1{font-size:min(15vw,19vh)}#title h1 .t2{font-size:min(8vw,10vh)}
+ #title .row{margin-top:6px;gap:6px}#title .row button{min-height:36px;padding:5px 14px;font-size:15px}#title .row button.main{font-size:19px;padding:7px 26px}}
+/* playing on a phone turned on its side: the board as tall as the screen on the left, goals and power-ups beside it, the rest below */
+@media (max-height:520px) and (min-width:561px){header{padding:6px 14px 2px;padding-right:200px}header h1{font-size:22px}header p{display:none}header .kit{top:4px}
+ main{padding:4px 12px 24px;gap:14px}#title .tmeta{margin-top:10px}
+ .play{grid-template-columns:auto minmax(0,1fr);column-gap:16px;row-gap:8px;align-items:start}
+ .play>.frame{grid-column:1;grid-row:1/span 4}.play>#gbar,.play>#foe,.play>.boost{grid-column:2}
+ #board{width:calc(100vh - 96px)}.frame{padding:12px}.gl3d #board{width:calc(100vh - 112px)}.gl3d .frame{padding:calc((100vh - 112px)/16)}
+ #gbar{min-height:0;padding:6px 10px;gap:6px}
+ body .play .boost{margin:0;padding:0}body .play .boost h2{display:none}body .play .boost .bgrid{flex-wrap:wrap;gap:8px;justify-content:flex-start}body .play .bb{flex:0 0 74px;min-height:66px;font-size:10px;padding:6px 2px 4px}body .play .bb svg{width:34px;height:34px}body .play .bb .nm{font-size:9.5px;line-height:1.1;white-space:normal;text-align:center}html body .play .boost .bgrid{column-gap:18px;row-gap:26px}html body .play .boost .bb .nm{font-size:10.5px;white-space:normal;width:66px;text-align:center}.play>#gbar,.play>#foe{margin-top:16px}.play>#foe+#gbar{margin-top:0}}
+/* the village and journey screens on an upright phone: a smaller sign, counters that fit */
+@media (max-width:560px){.vtop{padding:8px 8px;gap:6px}.vbanner{min-width:0;flex:1 1 auto;max-width:58vw;padding:4px 10px 6px}.vbanner small{font-size:10.5px;letter-spacing:.04em}.vbanner b{font-size:22px}.vbanner span{font-size:12.5px;line-height:1.25;display:block}
+ .vstats{flex:0 1 auto;flex-direction:column;align-items:flex-end;gap:5px}.vstats span{font-size:14px;padding:2px 8px;white-space:nowrap}.vstats b{font-size:16px}.vstats .coin{width:18px;height:18px}}
+/* praise words and points, above the board (see wordAt in game.js) */
+#words{position:fixed;inset:0;z-index:8;pointer-events:none;overflow:hidden}#words .float,#words .callout{position:fixed}
 </style>
 <style>
 /* easy mode: see tools/apply_smooth.py */
@@ -992,6 +1020,7 @@ addEventListener('DOMContentLoaded',()=>{const c=document.createElement('button'
 <script src="themes/homestead/foes3d.js"></script>
 <script src="themes/homestead/cat3d.js"></script>
 <script src="engine/map3d.js"></script>
+<script src="engine/beasts3d.js"></script>
 <script src="engine/villagelife3d.js"></script>
 <script src="engine/villagers3d.js"></script>
 <script src="engine/village3d.js"></script>
@@ -1334,9 +1363,12 @@ function party(lv,near){if(RM)return;const now=performance.now();if(now-partyT<(
  for(let i=0;i<rockets;i++){const x=rb.left+rb.width*(.12+.76*Math.random());shoot(x,rb.bottom+10,x+(Math.random()-.5)*50,rb.top+rb.height*(.02+.3*Math.random()),lv>=3?1:.8,null,i*(lv>=3?11:14))}
  if(lv>=2){const n=lv>=3?20:12,H=Math.max(300,rb.height);FX.popper(Math.max(6,rb.left),rb.bottom-rb.height*.12,1,H,n,lv>=3?46:28);FX.run(1,()=>{},()=>FX.popper(Math.min(innerWidth-6,rb.right),rb.bottom-rb.height*.12,-1,H,n,lv>=3?46:28),7)}
  if(lv>=3)FX.confetti(innerWidth/2,-10,innerWidth,90)}
-function floatText(t,r,c,big,ch=1){const e=document.createElement('div');e.className='float'+(big?' big':'')+' c'+Math.min(4,ch);e.textContent=t;e.style.left=(c+.5)*12.5+'%';e.style.top=(r+.5)*12.5+'%';B.appendChild(e);setTimeout(()=>e.remove(),1200)}
-function callout(t,lvl=1){B.querySelectorAll('.callout').forEach(x=>x.remove());const e=document.createElement('div');e.className='callout'+(t.length>14?' long':'');e.innerHTML=`<i></i><span>${t}</span>`;B.appendChild(e);SFX.callout(lvl);
- const rb=B.getBoundingClientRect();sparkle(rb.left+rb.width/2,rb.top+rb.height*.42,8+lvl*2,'#f9df96');setTimeout(()=>e.remove(),1400)}
+// praise words and points sit on a layer of their own above the board, so the board's edge never cuts them off, and they stay on the screen
+const WL=document.createElement('div');WL.id='words';document.body.appendChild(WL);
+function wordAt(e,x,y){e.style.left=x+'px';e.style.top=y+'px';WL.appendChild(e);const w=e.offsetWidth/2,h=e.offsetHeight/2;e.style.left=Math.max(w+6,Math.min(innerWidth-w-6,x))+'px';e.style.top=Math.max(h+6,Math.min(innerHeight-h-6,y))+'px'}
+function floatText(t,r,c,big,ch=1){const e=document.createElement('div');e.className='float'+(big?' big':'')+' c'+Math.min(4,ch);e.textContent=t;const[x,y]=cxy(r,c);wordAt(e,x,y);setTimeout(()=>e.remove(),1200)}
+function callout(t,lvl=1){WL.querySelectorAll('.callout').forEach(x=>x.remove());const e=document.createElement('div');e.className='callout'+(t.length>14?' long':'');e.innerHTML=`<i></i><span>${t}</span>`;SFX.callout(lvl);
+ const rb=B.getBoundingClientRect();wordAt(e,rb.left+rb.width/2,rb.top+rb.height*.42);sparkle(rb.left+rb.width/2,rb.top+rb.height*.42,8+lvl*2,'#f9df96');setTimeout(()=>e.remove(),1400)}
 // camera shake: a few decaying jolts, stronger for bigger moments
 function shake(big){if(RM)return;if(window.Board3D&&Board3D.on)Board3D.shake(big);const f=document.querySelector('.frame'),a=4+7*Math.min(2,big),k=[];
  for(let i=0;i<=8;i++){const d=a*(1-i/8);k.push({transform:i==8?'none':`translate(${(i%2?-1:1)*d*(.6+Math.random()*.4)}px,${(Math.random()-.5)*d}px) rotate(${(Math.random()-.5)*d*.08}deg)`})}
@@ -1448,7 +1480,7 @@ async function clearSet(kill,creates){
  // praise grows with the cascade; a five-in-a-row or a big single clear earns a word too
  if(chain>=3)callout(['Great!','Amazing!','Magnificent!','Spectacular!','Legendary!'][Math.min(chain-3,4)],chain-1);
  if(chain==4)party(2);else if(chain==6)party(3);
- else if(!B.querySelector('.callout')){if(creates.some(x=>x.s==3))callout('Amazing!',2);else if(n>=6)callout('Great!',1)}
+ else if(!WL.querySelector('.callout')){if(creates.some(x=>x.s==3))callout('Amazing!',2);else if(n>=6)callout('Great!',1)}
  if(chain>=3||n>=8)shake(Math.min(1.6,.35*(chain-2)+(n>=8?.6:0)));
  let sr=0,sc=0;for(const k of kill){const[r,c]=k.split(',').map(Number);sr+=r;sc+=c}for(const cr of creates){sr+=cr.r;sc+=cr.c}
  floatText('+'+gain,sr/n,sc/n,gain>=600,chain);
@@ -1580,14 +1612,13 @@ async function winLevel(){
   moves=0;hud();await sleep(350);chain=0;const kill=new Set(tiles().filter(sp).map(o=>o.r+','+o.c));if(kill.size){await clearSet(kill,[]);await resolve(null)}await sleep(300)}
  busy=false;SFX.win();fireworks();
  const nx=BO.find(b=>after<b.need);
- showCard(`${CAT}<h2>Level ${lv+1} complete!</h2><div class="stars" id="wstars">${[0,1,2].map(()=>'<span>★</span>').join('')}</div>
+ showCard(`${CAT}<h2>Level ${lv+1} complete!</h2>${lv+1>=LV.length?'<p class="finale">You have finished all 200 levels. Magnificent!</p>':''}<div class="stars" id="wstars">${[0,1,2].map(()=>'<span>★</span>').join('')}</div>
  <div class="wbar" data-p="${Math.max(6,Math.min(100,left/L.m/.2857*100))}"><i></i>${STH.map(m=>`<b style="left:${m}%">★</b>`).join('')}</div><p class="wlab">${left?`Goal reached with <b>${left}</b> ${left==1?'move':'moves'} to spare`:'Goal reached with your very last move!'}</p>
  <p>Score ${score.toLocaleString()} · ${COINI} <b class="count" data-to="${earn}">0</b> coins earned</p>
- ${first?'<p><span class="bonusb">First-try bonus: +20 coins!</span></p>':''}${streak>0?streakWinHTML():''}
+ ${first?'<p><span class="bonusb">First-try bonus: +20 coins!</span></p>':''}${streak>0&&lv+1<LV.length?streakWinHTML():''}
  ${gotP.length?`<p class="small">Power-ups: ${gotP.join(', ')}</p>`:nx?`<p class="small">${nx.need-after} more ★ to unlock the ${nx.name}.</p>`:''}
  ${wk}${mw}${rh}${chestsHTML()}${canBuild()?'<p class="small"><b>You have enough coins to rebuild part of your homestead!</b></p>':''}
- <div class="row">${lv+1<LV.length?'<button class="main" data-go="next">Next level</button>':''}<button data-go="again">Play again</button><button data-go="menu">Journey map</button></div>
- ${lv+1>=LV.length?'<p style="margin-top:14px">You have finished all 200 levels. Magnificent!</p>':''}`);winBar()}
+ <div class="row">${lv+1<LV.length?'<button class="main" data-go="next">Next level</button>':''}<button data-go="again">Play again</button><button data-go="menu">Journey map</button></div>`);winBar()}
 // level-end meter: the bar fills, and each star lights up (with a chime and a shower of sparkles) as the bar reaches it
 const STH=[4,30,70];
 function winBar(){const w=card.querySelector('.wbar');if(!w)return;const p=+w.dataset.p,fill=w.querySelector('i'),marks=[...w.querySelectorAll('b')],big=[...card.querySelectorAll('#wstars span')];
@@ -2216,7 +2247,7 @@ function refreshMap(){if(!JRN.hidden){if(inVillage3D())village3D(mapCh);else ren
 const inVillage3D=()=>!!(jOK&&Map3D.village&&Map3D.village.active);
 const vList=()=>BLD.map((b,i)=>({id:i,style:b.s,stage:bld[i]||0,open:Math.floor(i/3)*25<unlocked}));
 function vOverlay(){Map3D.setOverlay((Map3D.yard?Map3D.yard().map(b=>({pos:b.pos,html:`<div class="blab">${b.mend?'🔨 Tap to mend':'🛶 Put me in the river'}</div>`})):[]).concat(BLD.map((b,i)=>{const st=bld[i]||0,ch=Math.floor(i/3),open=ch*25<unlocked,can=open&&st<3&&coins>=bcost(i);
- return{pos:Map3D.village.plotTop(i),html:open?`<button class="vlab${can?' can':''}" data-go="bld" data-n="${i}" aria-label="${b.n}, stage ${st} of 3${can?', ready to restore':''}">${can?'<b>!</b>':''}${b.n} <i>${'★'.repeat(st)}${'☆'.repeat(3-st)}</i></button>`:`<div class="vlab lock">${b.n}<small>Opens in ${CH[ch]}</small></div>`}})))}
+ return{pos:Map3D.village.plotTop(i),html:open?`<button class="vlab${can?' can':''}" data-go="bld" data-n="${i}" aria-label="${b.n}, stage ${st} of 3${can?', ready to restore':''}">${can?'<b>!</b>':''}<span class="ln">${b.n}</span><span class="sn">${b.sn||b.n}</span> <i>${'★'.repeat(st)}${'☆'.repeat(3-st)}</i></button>`:`<div class="vlab lock">${b.n}<small>Opens in ${CH[ch]}</small></div>`}})))}
 function village3D(ch,riseId){worldBehind(false);hideCard();VIL.hidden=true;const opening=JRN.hidden;JRN.hidden=false;document.body.style.overflow='hidden';if(opening||!musT)playTune('village');
  if(opening)renderJourney();
  Map3D.village.set(vList(),riseId);vOverlay();
