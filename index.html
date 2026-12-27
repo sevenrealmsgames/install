@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Seven Realms: choose your game</title>
-<meta name="description" content="Original match-three adventures by Seven Realms Games. Choose a game and play it in your browser or as an app.">
+<meta name="description" content="Original games by Seven Realms Games: three big match-three adventures and twelve silly mini games. Choose a game and play it in your browser or as an app.">
 <meta name="theme-color" content="#10131f">
 <link rel="icon" href="icons/favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -46,11 +46,12 @@ h1{margin:2px 0 0;font:400 clamp(30px,4.2vw,50px)/1.1 Marcellus,Georgia,serif}
 .isle .name{position:absolute;left:-10%;right:-10%;top:33%;display:flex;flex-direction:column;align-items:center;text-align:center;font:700 clamp(30px,3.4vw,50px)/1 var(--face),Georgia,serif;color:var(--ink);text-shadow:0 2px 0 #0009,0 0 18px #000,0 0 6px #000;pointer-events:none}
 .isle .name span{font-size:.62em;margin-top:.12em}
 .isle .lv{margin-top:10px;padding:4px 14px;border-radius:16px;background:#0b0d16b8;font:700 17px/1.3 Atkinson,system-ui,sans-serif;color:var(--text);text-shadow:none}
-.isle.next img{filter:brightness(.5) drop-shadow(0 18px 22px #0007)}.isle.next .name{top:-4%;font:400 clamp(90px,10vw,150px)/1 Marcellus,Georgia,serif;color:#eef0ff;text-shadow:0 0 34px #b3baff}
-.isle.next .soon{display:block;margin-top:clamp(70px,9vw,120px);font:400 clamp(18px,1.6vw,23px)/1.2 Marcellus,Georgia,serif;text-shadow:0 0 10px #000,0 0 4px #000}
+.isle.next img{filter:brightness(.5) drop-shadow(0 18px 22px #0007)}.isle.next .name{top:3%;font:400 clamp(90px,10vw,150px)/1 Marcellus,Georgia,serif;color:#eef0ff;text-shadow:0 0 34px #b3baff}
+.isle.next .soon{display:block;margin-top:clamp(40px,6vw,84px);font:400 clamp(18px,1.6vw,23px)/1.2 Marcellus,Georgia,serif;text-shadow:0 0 10px #000,0 0 4px #000}
 .isle:focus-visible{outline:none}.isle:focus-visible img{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 10px #fff) drop-shadow(0 24px 26px #0007)}
+.isle.next:focus-visible img{filter:brightness(.5) drop-shadow(0 0 0 #fff) drop-shadow(0 0 10px #fff) drop-shadow(0 18px 22px #0007)}
 .turn{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:18px;padding:0 16px calc(18px + env(safe-area-inset-bottom))}
-.turn p{margin:0;min-width:0;text-align:center;font-size:17px;color:var(--soft);text-shadow:0 0 8px #000}
+.turn p{margin:0;min-width:0;padding:6px 16px;border-radius:18px;background:#10142fd0;text-align:center;font-size:18px;color:var(--text)}
 .arrow{flex:none;width:52px;height:52px;padding:0;border:2px solid #ffffff55;border-radius:50%;background:#10142fb0;color:var(--text);display:grid;place-items:center;cursor:pointer}
 .arrow:hover{background:#2a2f62}.arrow svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .jump{display:flex;justify-content:center;gap:8px;margin-top:12px}
@@ -77,7 +78,8 @@ h1{margin:2px 0 0;font:400 clamp(30px,4.2vw,50px)/1.1 Marcellus,Georgia,serif}
 .first i{flex:none;width:22px;height:22px;border:2px solid var(--ink);border-radius:6px}
 .first[aria-pressed=true] i{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M4 11l5 5 9-11' fill='none' stroke='%2323120a' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
 .app .first{display:inline-flex}.show .words>.first{display:none}.app .show .words>.first{display:flex;width:fit-content}
-.going .show{transition:opacity .35s;opacity:0}
+/* Play: the picture darkens into the game's own colour (laid twice, as it is not quite solid), so the islands never come back in between */
+.show::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--shade),var(--shade)) var(--shade);opacity:0;transition:opacity .35s;pointer-events:none}.going .show::after{opacity:1}
 
 /* ---------- the website's part about the app; not there inside the app ---------- */
 main{width:100%;max-width:760px;margin:0 auto;padding:40px 20px 56px}
@@ -93,13 +95,21 @@ main h2{margin:0 0 10px;font:400 30px/1.2 Marcellus,Georgia,serif}
 main ol{margin:18px 0 0;padding:0 0 0 1.4em}main li{margin:0 0 12px;padding-left:6px}main li::marker{font-weight:700}
 .share{width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 main p{margin:0;color:var(--soft)}.note{margin:30px 0 0;padding:20px 0 0;border-top:1px solid var(--line)}
+/* opened from its own icon on a home screen or in a dock, the website is the app already */
+.web.app .getlink,.web.app main{display:none}.web.app .sky{height:100svh}
 
 @media(max-width:700px){
  .web:not(.app) .jump{justify-content:flex-start;margin-right:-120px}.jump button{font-size:16px;padding:5px 16px}
- .web header{text-align:left;padding-right:140px}.getlink{font-size:15px;padding:4px 14px;min-height:42px}
- h1{font-size:34px}.web h1{font-size:29px}.isle .name{font-size:clamp(30px,9vw,42px)}.isle.mini .name{font-size:clamp(24px,7vw,32px)}.isle .lv{font-size:15px}.turn{gap:10px}.turn p{font-size:15px}
+ .web:not(.app) header{text-align:left;padding-right:140px}.getlink{font-size:15px;padding:4px 14px;min-height:42px}
+ h1{font-size:34px}.web h1{font-size:29px}.isle .name{font-size:clamp(30px,9vw,42px)}.isle.mini .name{font-size:clamp(24px,7vw,32px)}.isle .lv{font-size:15px}.turn{gap:10px}.turn p{font-size:16px;padding:6px 12px}
  .show{padding:0 22px calc(28px + env(safe-area-inset-bottom));background-position:44% 40%}.show::before{background:linear-gradient(#0000 22%,color-mix(in srgb,var(--shade) 70%,#0000) 48%,var(--shade) 72%)}
  .show .words{text-align:center}.show h2{font-size:clamp(50px,15vw,72px)}.place{margin:10px 0 18px;font-size:18px}.play{width:100%;font-size:27px}.app .show .words>.first{margin:12px auto 0}
+}
+/* a phone held sideways: the island gets the whole height, with the arrows in the corners */
+@media(max-height:480px){
+ .sky,.web .sky{min-height:0;height:100svh}header p,.turn p{display:none}h1,.web h1{font-size:26px}
+ .jump{position:absolute;left:max(14px,env(safe-area-inset-left));top:8px;margin:0}.jump button{min-height:42px;padding:4px 12px;font-size:15px}.web:not(.app) .jump{margin:0}
+ .turn{position:absolute;inset:auto 0 0;justify-content:space-between;padding:0 max(16px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));pointer-events:none}.turn .arrow{pointer-events:auto}
 }
 @media(prefers-reduced-motion:reduce){.isle img,.sky::before{animation:none}.show{transition:none}}
 
@@ -128,11 +138,11 @@ main p{margin:0;color:var(--soft)}.note{margin:30px 0 0;padding:20px 0 0;border-
  </div>
  <div class="turn"><button type="button" class="arrow" id="left" aria-label="Turn to the previous game"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button><p id="hint">Drag to turn, tap to choose</p><button type="button" class="arrow" id="right" aria-label="Turn to the next game"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
 </div>
-<section class="show" id="show" hidden aria-labelledby="showname">
+<section class="show" id="show" role="dialog" aria-modal="true" hidden aria-labelledby="showname">
  <button type="button" class="back" id="back" data-go="title"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3 5 9l6 6"/></svg>All games</button>
  <div class="words"><h2 id="showname"></h2><p class="place" id="place"></p><a class="play" id="play" href="#">Play<small></small></a><button class="first" id="first" type="button" aria-pressed="false"><i aria-hidden="true"></i>Always open this one first</button></div>
 </section>
-<main id="app"><h2 id="ask">Get the app</h2><p>The app holds the three big games, and needs no internet. The mini games are only on this website for now. Choose your device:</p><fieldset class="devices" aria-labelledby="ask"><label><input type="radio" name="device" value="windows">Windows PC</label><label><input type="radio" name="device" value="android">Android</label><label><input type="radio" name="device" value="apple">iPhone or iPad</label><label><input type="radio" name="device" value="mac">Mac</label><label><input type="radio" name="device" value="linux">Linux PC</label><label><input type="radio" name="device" value="chromebook">Chromebook</label></fieldset><section aria-live="polite"><div data-for="windows" hidden><a class="get" href="https://github.com/sevenrealmsgames/install/releases/latest/download/Seven-Realms-Windows.exe" download>Get the app<small>For Windows 10 and 11, 119 MB</small></a><ol><li>Press the button. If your browser warns you about the file, choose <b>Keep</b>.</li><li>Open the saved file. If Windows says it doesn’t know the publisher, choose <b>More info</b>, then <b>Run anyway</b>.</li><li><b>Seven Realms</b> opens by itself and leaves an icon on your desktop.</li></ol></div><div data-for="android" hidden><a class="get" href="https://github.com/sevenrealmsgames/install/releases/latest/download/Seven-Realms-Android.apk" download>Get the app<small>For Android 8 and newer, 11 MB</small></a><ol><li>Tap the button to save the app on your phone.</li><li>Open the saved file. If your phone asks, allow your browser to install apps.</li><li>Tap <b>Install</b>, then look for <b>Seven Realms (test)</b> among your apps.</li></ol></div><div data-for="linux" hidden><a class="get" href="https://github.com/sevenrealmsgames/install/releases/latest/download/Seven-Realms-Linux.deb" download>Get the app<small>For Ubuntu, Linux Mint and Debian, 104 MB</small></a><ol><li>Press the button to save the installer.</li><li>Open the saved file with your software app and choose <b>Install</b>. It asks for your password.</li><li>Look for <b>Seven Realms</b> among your apps.</li></ol></div><div data-for="apple" hidden><ol><li>Open this page in Safari if you can.</li><li>Tap <b>Share</b> <svg class="share" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.5 12 2.5l4 4M8 10H5.5v11h13V10H16"/></svg>. If you can’t see it, tap the menu button beside the web address first. On many iPhones it looks like <b>•••</b>.</li><li>Scroll down and tap <b>Add to Home Screen</b>. Leave <b>Open as Web App</b> switched on, then tap <b>Add</b>.</li><li>Open <b>Seven Realms</b> from its new icon. After the first time, it works without internet.</li></ol></div><div data-for="mac" hidden><ol><li>Open this page in Safari.</li><li>Open the <b>File</b> menu and choose <b>Add to Dock</b>.</li><li>Open <b>Seven Realms</b> from its new icon in the Dock.</li></ol></div><div data-for="chromebook" hidden><ol><li>Choose the install symbol at the end of the address bar.</li><li>Open <b>Seven Realms</b> from your apps.</li></ol></div></section><p class="note">These are early test versions. Playing on this website and playing in the app are separate: each keeps its own progress.</p></main>
+<main id="app"><h2 id="ask">Keep all the games in one app</h2><p>One app holds every game, and needs no internet. Choose your device:</p><fieldset class="devices" aria-labelledby="ask"><label><input type="radio" name="device" value="windows">Windows PC</label><label><input type="radio" name="device" value="android">Android</label><label><input type="radio" name="device" value="apple">iPhone or iPad</label><label><input type="radio" name="device" value="mac">Mac</label><label><input type="radio" name="device" value="linux">Linux PC</label><label><input type="radio" name="device" value="chromebook">Chromebook</label></fieldset><section aria-live="polite"><div data-for="windows" hidden><a class="get" href="https://github.com/sevenrealmsgames/install/releases/latest/download/Seven-Realms-Windows.exe" download>Get the app<small>For Windows 10 and 11, 121 MB</small></a><ol><li>Press the button. If your browser warns you about the file, choose <b>Keep</b>.</li><li>Open the saved file. If Windows says it doesn’t know the publisher, choose <b>More info</b>, then <b>Run anyway</b>.</li><li><b>Seven Realms</b> opens by itself and leaves an icon on your desktop.</li></ol></div><div data-for="android" hidden><a class="get" href="https://github.com/sevenrealmsgames/install/releases/latest/download/Seven-Realms-Android.apk" download>Get the app<small>For Android 8 and newer, 13 MB</small></a><ol><li>Tap the button to save the app on your phone.</li><li>Open the saved file. If your phone asks, allow your browser to install apps.</li><li>Tap <b>Install</b>, then look for <b>Seven Realms (test)</b> among your apps.</li></ol></div><div data-for="linux" hidden><a class="get" href="https://github.com/sevenrealmsgames/install/releases/latest/download/Seven-Realms-Linux.deb" download>Get the app<small>For Ubuntu, Linux Mint and Debian, 106 MB</small></a><ol><li>Press the button to save the installer.</li><li>Open the saved file with your software app and choose <b>Install</b>. It asks for your password.</li><li>Look for <b>Seven Realms</b> among your apps.</li></ol></div><div data-for="apple" hidden><ol><li>Open this page in Safari if you can.</li><li>Tap <b>Share</b> <svg class="share" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.5 12 2.5l4 4M8 10H5.5v11h13V10H16"/></svg>. If you can’t see it, tap the menu button beside the web address first. On many iPhones it looks like <b>•••</b>.</li><li>Scroll down and tap <b>Add to Home Screen</b>. Leave <b>Open as Web App</b> switched on, then tap <b>Add</b>.</li><li>Open <b>Seven Realms</b> from its new icon. After the first time, it works without internet.</li></ol></div><div data-for="mac" hidden><ol><li>Open this page in Safari.</li><li>Open the <b>File</b> menu and choose <b>Add to Dock</b>.</li><li>Open <b>Seven Realms</b> from its new icon in the Dock.</li></ol></div><div data-for="chromebook" hidden><ol><li>Choose the install symbol at the end of the address bar.</li><li>Open <b>Seven Realms</b> from your apps.</li></ol></div></section><p class="note">These are early test versions. Playing on this website and playing in the app are separate: each keeps its own progress.</p></main>
 <script>
 // The choosing screen: the games float in the sky as islands, and turn round when they are dragged. Choosing one opens it across
 // the whole screen, and Play goes into that game. Each game keeps its own progress here (its saveKey), so its level and stars show.
@@ -146,13 +156,15 @@ const APP=document.documentElement.classList.contains('app');
 const FIRST='sevenRealms.first',page=id=>id+'/index.html';let opened=false;try{opened=!!sessionStorage.getItem('sevenRealms.open');sessionStorage.setItem('sevenRealms.open','1')}catch(e){}
 const straight=APP&&!location.hash&&!opened&&REALMS.find(r=>r.id===kept(FIRST));if(straight)location.replace(page(straight.id));
 
-function progress(r){if(r.mini)return kept(r.saveKey+'label')||'Mini game';let level=0,stars=0;try{level=Math.min(200,+JSON.parse(kept(r.saveKey+'unlocked')))||0;const b=JSON.parse(kept(r.saveKey+'best'));stars=Array.isArray(b)?b.reduce((a,v)=>a+(+v||0),0):0}catch(e){}
- return level>1||stars?'Level '+level+', '+stars+(stars===1?' star':' stars'):'Start at level 1'}
+function reached(r){let level=0,stars=0;try{level=Math.min(200,+JSON.parse(kept(r.saveKey+'unlocked')))||0;const b=JSON.parse(kept(r.saveKey+'best'));stars=Array.isArray(b)?b.reduce((a,v)=>a+(+v||0),0):0}catch(e){}return{level,stars}}
+function progress(r){if(r.mini)return kept(r.saveKey+'label')||'Mini game';const{level,stars}=reached(r);return level>1||stars?'Level '+level+', '+stars+(stars===1?' star':' stars'):'Start at level 1'}
 const isles=[...document.querySelectorAll('.isle')],N=isles.length,
  // however many games there are, never more than five islands are in sight: the rest wait their turn behind the sky
  FAN=5,STEP=Math.PI*2/Math.min(N,FAN),place=i=>{const k=((turn/STEP+i)%N+N)%N;return k>N/2?k-N:k};
 function labels(){for(const b of isles){const r=REALMS.find(x=>x.id===b.dataset.id);if(!r)continue;const p=progress(r);b.querySelector('.lv').textContent=p;b.setAttribute('aria-label',r.name+'. '+p)}}
 labels();
+// the game in front for someone who comes back: the one last played, or else the one they are furthest in
+const LAST='sevenRealms.last',last=()=>(REALMS.find(r=>r.id===kept(LAST))||REALMS.reduce((a,r)=>reached(r).level>reached(a).level?r:a)).id;
 
 // ---- turning: where each island stands for an angle, drawn whenever something moves ----
 let turn=0,goal=0,speed=0,raf=0,W=0,H=0;
@@ -161,49 +173,61 @@ function size(){W=ring.clientWidth;H=ring.clientHeight;const w=W<700?Math.min(W*
 function draw(){const w=parseFloat(ring.style.getPropertyValue('--w'))||300,R=W*(W<700?.46:.37);
  // with four or more islands, the one right at the back rises a little, so it can be seen over the one in front.
  // the island in front always hangs in the middle of the screen, measured from its grass to the tip of its rock (.02 and TIP of its
- // width); on a very low screen it keeps clear of the heading and the buttons instead
- const TIP=1.02,mid=Math.max(0,Math.min(H-w*TIP,innerHeight/2-ring.offsetTop-w*(.02+TIP)/2+6));
+ // width); on a very low screen it keeps clear of the heading and the buttons instead. The .07 leaves room for the top of the "?"
+ const TIP=1.02,mid=Math.max(w*.07,Math.min(H-w*TIP,innerHeight/2-ring.offsetTop-w*(.02+TIP)/2+6));
  isles.forEach((b,i)=>{const k=place(i),away=N>FAN?Math.max(0,Math.min(1,(2.5-Math.abs(k))*2.5)):1,a=(away?k:2.5)*STEP,z=Math.cos(a),near=(z+1)/2,s=.5+.5*near,x=Math.sin(a)*R,y=(1-near)*-H*(W<700?.08:.035)-Math.max(0,.25-near)*w*(W<700?1.2:1.02)+mid;
   b.style.transform=`translate(${W/2+x-w/2}px,${y}px) scale(${s})`;b.style.zIndex=Math.round(near*100);b.style.opacity=away;b.style.visibility=away?'':'hidden';b.style.filter=`brightness(${.55+.45*near})`;
-  const lit=near>.92,named=N<=FAN?(near-.55)/.45:W<700?(near-.75)/.25:(near-.3)/.25;b.tabIndex=lit?0:-1;b.querySelector('.name').style.opacity=b.classList.contains('next')?1:Math.max(0,Math.min(1,named));b.querySelector('.lv')&&(b.querySelector('.lv').style.opacity=lit?1:0)})}
-function settle(){cancelAnimationFrame(raf);let then=performance.now();const tick=now=>{if(held!==null)return;const d=goal-turn,k=1-Math.exp(-Math.max(8,now-then)/75);then=now;turn+=d*(CALM?1:k);draw();
+  // on a wide screen the islands at the sides show their names too; on a phone those would be cut off
+  const lit=near>.92,named=W<700?N>FAN?(near-.75)/.25:(near-.55)/.45:(near-.3)/.25;b.tabIndex=lit?0:-1;b.querySelector('.name').style.opacity=b.classList.contains('next')?1:Math.max(0,Math.min(1,named));b.querySelector('.lv')&&(b.querySelector('.lv').style.opacity=lit?1:0)})}
+function settle(){cancelAnimationFrame(raf);if(document.activeElement.classList.contains('isle'))isles[front()].focus({preventScroll:true});let then=performance.now();const tick=now=>{if(held!==null)return;const d=goal-turn,k=1-Math.exp(-Math.max(8,now-then)/75);then=now;turn+=d*(CALM?1:k);draw();
   if(Math.abs(d)>.001)raf=requestAnimationFrame(tick);else{turn=goal;draw();quiet()}};raf=requestAnimationFrame(tick)}
-const go=n=>{goal=(Math.round(goal/STEP)-n)*STEP;speed=0;settle()};
+let opening=0;const stay=()=>{clearTimeout(opening);opening=0};   // a game at the side opens once its island has come round, unless something else is done first
+const go=n=>{stay();goal=(Math.round(goal/STEP)-n)*STEP;speed=0;settle()};
 $('left').onclick=()=>go(-1);$('right').onclick=()=>go(1);
-addEventListener('keydown',e=>{if(!$('show').hidden){if(e.key==='Escape')shut();return}if(e.key==='ArrowLeft')go(-1);else if(e.key==='ArrowRight')go(1);else return;e.preventDefault()});
-let held=null,moved=0,lastX=0,lastT=0;
-ring.addEventListener('pointerdown',e=>{if(e.button)return;held=e.pointerId;moved=0;lastX=e.clientX;lastT=performance.now();speed=0;cancelAnimationFrame(raf);ring.classList.add('held');ring.setPointerCapture(e.pointerId)});
-ring.addEventListener('pointermove',e=>{if(held!==e.pointerId)return;const dx=e.clientX-lastX,now=performance.now();moved+=Math.abs(dx);const da=dx/(W*.55)*STEP;turn+=da;speed=da/Math.max(1,now-lastT)*16;lastX=e.clientX;lastT=now;draw()});
-const letgo=e=>{if(held!==e.pointerId)return;held=null;ring.classList.remove('held');if(moved>8){const near=Math.round(turn/STEP),fling=Math.abs(speed)>.02?Math.sign(speed):0;goal=(Math.abs(turn/STEP-near)<.15&&fling?near+fling:Math.round((turn+speed*4)/STEP))*STEP;speed=0;settle();return}
+// The keys turn the islands only while the front one can be seen, and never when they mean something else: with Alt, Ctrl or Cmd they
+// belong to the browser (Alt and Left goes back), and in 'Get the app' they choose a device.
+const elsewhere=e=>{const r=ring.getBoundingClientRect();return e.altKey||e.ctrlKey||e.metaKey||e.target.closest('main')||r.top+r.height/2<0};
+addEventListener('keydown',e=>{if(!$('show').hidden){if(e.key==='Escape')shut();return}if(elsewhere(e))return;if(e.key==='ArrowLeft')go(-1);else if(e.key==='ArrowRight')go(1);else if(e.key==='Enter'&&document.activeElement===document.body)choose(isles[front()]);else return;e.preventDefault()});
+let held=null,grabbed=0,moved=0,lastX=0,lastT=0;const drop=()=>{held=null;ring.classList.remove('held');settle()};
+ring.addEventListener('pointerdown',e=>{if(e.button)return;held=e.pointerId;grabbed=turn;moved=0;lastX=e.clientX;lastT=performance.now();speed=0;cancelAnimationFrame(raf);ring.classList.add('held');ring.setPointerCapture(e.pointerId)});
+ring.addEventListener('pointermove',e=>{if(held!==e.pointerId)return;const dx=e.clientX-lastX,now=performance.now();moved+=Math.abs(dx);if(moved>8)stay();const da=dx/(W*.55)*STEP;turn+=da;speed=da/Math.max(1,now-lastT)*16;lastX=e.clientX;lastT=now;draw()});
+// Letting go: a short pull (.15 of the way to the next island) or a quick flick turns one island, a long pull turns more, and
+// pulling back again cancels. A finger that stopped before it let go is not flicking.
+const letgo=e=>{if(held!==e.pointerId)return;if(moved>8){const d=(turn-grabbed)/STEP,v=performance.now()-lastT<100?speed/STEP:0,flick=Math.abs(v)>.012;
+  goal=(Math.round(goal/STEP)+(flick&&v*d<0?Math.trunc(d):Math.round(d+v*4)||(flick||Math.abs(d)>.15?Math.sign(d):0)))*STEP;drop();return}
  // a tap: the island under the finger comes to the front, and a game opens
- const b=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.classList&&x.classList.contains('isle'));if(b)choose(b)};
-ring.addEventListener('pointerup',letgo);ring.addEventListener('pointercancel',e=>{if(held===e.pointerId){held=null;ring.classList.remove('held');settle()}});
+ drop();const b=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.classList&&x.classList.contains('isle'));if(b)choose(b)};
+ring.addEventListener('pointerup',letgo);ring.addEventListener('pointercancel',e=>{if(held===e.pointerId)drop()});
 ring.addEventListener('click',e=>{const b=e.target.closest('.isle');if(b&&e.detail===0)choose(b)});   // Enter or Space on an island
 // two buttons that go straight to the big games or the mini games
 const first_=mini=>isles.findIndex(b=>b.classList.contains('mini')===mini);
 for(const b of document.querySelectorAll('.jump button'))b.onclick=()=>{const k=((first_(b.dataset.to==='mini')-front())%N+N)%N;go(k>N/2?k-N:k)};
-function quiet(){const b=isles[front()];for(const j of document.querySelectorAll('.jump button'))j.setAttribute('aria-pressed',!b.classList.contains('next')&&(j.dataset.to==='mini')===b.classList.contains('mini'));$('hint').textContent=b.classList.contains('next')?'Another realm is coming':'Drag to turn, tap to choose'}
-function choose(b){const i=isles.indexOf(b),f=front();if(i!==f){const k=((i-f)%N+N)%N;go(k>N/2?k-N:k);if(b.dataset.id!=='next')setTimeout(()=>open(b.dataset.id),CALM?0:480);return}
+function quiet(){const b=isles[front()];for(const j of document.querySelectorAll('.jump button'))j.setAttribute('aria-pressed',!b.classList.contains('next')&&(j.dataset.to==='mini')===b.classList.contains('mini'));$('hint').textContent=b.classList.contains('next')?'Another realm is coming':'Drag to turn, '+(matchMedia('(pointer:fine)').matches?'click':'tap')+' to choose'}
+function choose(b){if(opening)return;const i=isles.indexOf(b),f=front();if(i!==f){const k=((i-f)%N+N)%N;go(k>N/2?k-N:k);opening=setTimeout(()=>{opening=0;if(b.dataset.id!=='next')open(b.dataset.id)},CALM?0:480);return}
  if(b.dataset.id==='next'){b.animate&&!CALM&&b.querySelector('img').animate([{transform:'translateX(0)'},{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'translateX(0)'}],{duration:380});return}open(b.dataset.id)}
 
 // ---- one game across the whole screen ----
-const show=$('show');let showing=null;
-function open(id,still){const r=REALMS.find(x=>x.id===id),b=isles.find(x=>x.dataset.id===id);if(!r)return;showing=r;const c=b.getBoundingClientRect();
+const show=$('show');let showing=null,closing=0;
+const behind=on=>{for(const e of document.querySelectorAll('#sky,main'))e.inert=on;document.body.style.overflowY=on?'hidden':'';if(!on)size()};   // nothing behind the big picture can be reached or scrolled
+function open(id,still){const r=REALMS.find(x=>x.id===id),b=isles.find(x=>x.dataset.id===id);if(!r||!still&&!show.hidden)return;if(held!==null)drop();clearTimeout(closing);closing=0;showing=r;const c=b.getBoundingClientRect();
  for(const[k,v]of Object.entries({'--pic':`url(${r.pic})`,'--ink':r.ink,'--shade':r.shade,'--face':r.font,'--cx':c.left+c.width/2+'px','--cy':c.top+c.height*.4+'px'}))show.style.setProperty(k,v);
  $('showname').innerHTML='';const [a,s]=r.lines;$('showname').append(a,Object.assign(document.createElement('span'),{textContent:s}));$('place').textContent=r.place;
  $('play').href=page(id);$('play').querySelector('small').textContent=progress(r);$('first').setAttribute('aria-pressed',kept(FIRST)===id);
- show.hidden=false;if(!still&&!CALM){show.classList.add('shut');show.getBoundingClientRect();show.classList.remove('shut')}
+ show.hidden=false;behind(true);show.classList.remove('shut');if(!still&&!CALM){show.classList.add('shut');show.getBoundingClientRect();show.classList.remove('shut')}
  if(!still)history.pushState({show:id},'','#'+id+'-show');setTimeout(()=>$('play').focus({preventScroll:true}),still?0:200)}
-function shut(fromHistory){if(show.hidden)return;const b=isles.find(x=>x.dataset.id===showing.id);const done=()=>{show.hidden=true;show.classList.remove('shut');b&&b.focus({preventScroll:true})};
- if(CALM)done();else{show.classList.add('shut');setTimeout(done,520)}if(!fromHistory&&history.state&&history.state.show)history.back()}
-$('back').onclick=()=>shut();addEventListener('popstate',()=>shut(true));
+function shut(fromHistory){if(show.hidden||closing)return;const b=isles.find(x=>x.dataset.id===showing.id);const done=()=>{closing=0;show.hidden=true;behind(false);show.classList.remove('shut');b&&b.focus({preventScroll:true})};
+ if(CALM)done();else{show.classList.add('shut');closing=setTimeout(done,520)}if(!fromHistory&&history.state&&history.state.show)history.back()}
+$('back').onclick=()=>shut();
+// the browser's Back closes the picture, and its Forward opens it again, with that game's island in front behind it
+const face=i=>{stay();speed=0;turn=goal=-i*STEP;draw();quiet()};
+addEventListener('popstate',e=>{const id=e.state&&e.state.show,i=isles.findIndex(b=>b.dataset.id===id);if(i<0)return shut(true);face(i);open(id,true)});
 $('first').onclick=()=>{const id=showing.id;keep(FIRST,kept(FIRST)===id?null:id);$('first').setAttribute('aria-pressed',kept(FIRST)===id)};
-$('play').addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||CALM)return;e.preventDefault();document.documentElement.classList.add('going');setTimeout(()=>location.href=$('play').href,340)});
+$('play').addEventListener('click',e=>{keep(LAST,showing.id);if(e.ctrlKey||e.metaKey||e.shiftKey||CALM)return;e.preventDefault();document.documentElement.classList.add('going');setTimeout(()=>location.href=$('play').href,340)});
 
-// ---- starting: back from a game (#redcrag) that island is in front; the page remembered by the browser is put straight ----
+// ---- starting: back from a game (#redcrag) that island is in front, otherwise the last one played; the page remembered by the browser is put straight ----
 addEventListener('resize',size);
-function start(){const h=location.hash.slice(1),id=h.replace(/-show$/,''),i=isles.findIndex(b=>b.dataset.id===id);turn=goal=i>0?-i*STEP:0;size();quiet();labels();
- document.documentElement.classList.remove('going');if(h.endsWith('-show')&&i>=0)open(id,true);else if(!show.hidden){show.hidden=true}}
+function start(){const h=location.hash.slice(1),at=id=>isles.findIndex(b=>b.dataset.id===id),id=h.replace(/-show$/,''),i=at(id);turn=goal=-(i<0?at(last()):i)*STEP;show.hidden=true;behind(false);quiet();labels();
+ document.documentElement.classList.remove('going');if(h.endsWith('-show')&&i>=0)open(id,true)}
 // 'pageshow' also comes when the last picture has loaded: starting again then would undo a turn made in the meantime
 addEventListener('pageshow',e=>e.persisted?start():size());start();
 // the website's part: the right app for this device. An iPad calls itself a Mac, but a Mac has no touch screen
