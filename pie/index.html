@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Who Ate the Pie?</title><meta name="theme-color" content="#f7bcc4">
+<style>
+@font-face{font-family:Marcellus;src:url(../fonts/marcellus-400.woff2) format("woff2");font-display:block}
+@font-face{font-family:Atkinson;font-weight:400;src:url(../fonts/atkinson-hyperlegible-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Atkinson;font-weight:700;src:url(../fonts/atkinson-hyperlegible-700.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Hand;src:url(../fonts/patrick-hand-400.woff2) format("woff2");font-display:block}
+*{box-sizing:border-box}
+html,body{height:100%}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:18px/1.45 Atkinson,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+button{font:700 18px/1.15 Atkinson,system-ui,sans-serif;color:inherit;touch-action:manipulation;cursor:pointer}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+h1,h2{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.04;margin:0;text-wrap:balance}
+/* the title screen: the picture and the words side by side, or one above the other on a phone */
+#title{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:4vw;padding:78px 5vw 28px;overflow:auto;background:var(--bg);z-index:5}
+#title img{display:block;width:100%;max-height:78vh;object-fit:cover;border-radius:20px}
+#title h1{font-size:clamp(38px,4.6vw,66px)}
+#title .hook{margin:12px 0 0;font-size:21px;font-weight:700;line-height:1.3}
+#title .how{margin:12px 0 0;padding:0 0 0 1.2em}#title .how li{margin:4px 0}
+#title .best{margin:14px 0 0;font-weight:700}#title .best:empty{display:none}
+.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{min-height:52px;padding:10px 22px;border-radius:26px;border:3px solid var(--ink);background:none}
+.btn.main{background:var(--ink);color:var(--bg);font-size:23px;min-height:60px;padding:10px 34px;border-radius:30px}
+.btn:active{transform:translateY(2px)}.btn:disabled{opacity:.4;cursor:default}
+/* playing: a bar above, the game, and sometimes a bar below; nothing is ever laid over the game */
+#play{position:fixed;inset:0;display:flex;flex-direction:column}
+#hud{flex:none;display:flex;align-items:center;gap:8px;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left));min-height:60px}
+#hud button{flex:none;width:48px;height:48px;padding:0;border-radius:50%;border:3px solid var(--ink);background:none;display:grid;place-items:center}
+#hud svg,#snd0 svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#say{flex:1;min-width:0;text-align:center;font-weight:700;line-height:1.2;font-size:clamp(16px,2.2vw,20px);max-height:2.5em;overflow:hidden}
+#score{flex:none;min-width:48px;text-align:right;font-weight:700;font-size:20px;white-space:nowrap}
+#field{flex:1;min-height:0;position:relative}
+#field canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#bar{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:8px 10px max(10px,env(safe-area-inset-bottom))}#bar:empty{display:none}
+#bar .btn{padding:8px 16px;min-height:50px}
+/* results */
+#card{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:16px;background:#0009;overflow:auto}
+#card>div{width:min(100%,520px);max-height:100%;overflow:auto;padding:26px 24px 22px;border-radius:24px;background:var(--card);color:var(--cardink);text-align:center}
+#card h2{font-size:clamp(30px,6vw,42px)}#card p{margin:12px 0 0;font-size:19px}#card .big{font-size:34px;font-weight:700}
+#card .go{justify-content:center}#card .btn{border-color:var(--cardink)}#card .btn.main{background:var(--cardink);color:var(--card)}#card :focus-visible{outline-color:var(--cardink)}
+#card ul{list-style:none;margin:12px 0 0;padding:0;text-align:left}#card li{padding:6px 0;border-top:2px solid #0002}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:760px),(max-aspect-ratio:1){
+ #title{grid-template-columns:minmax(0,1fr);align-content:start;gap:16px;padding:66px 18px 22px}#title img{max-height:32vh}#title h1{font-size:38px}#title .hook{font-size:19px;margin-top:8px}#title .how{font-size:17px}
+}
+@media(max-height:480px){#title{padding-top:62px;align-items:start}#title img{max-height:70vh}#hud{min-height:52px}#hud button{width:42px;height:42px}}
+#title .up{display:none}@media(max-height:480px) and (pointer:coarse){#title .up{display:block;margin:12px 0 0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<!-- saved under mini.pie. ; the first screen is #title ("title") -->
+<script>
+// What every mini game shares: the title screen, the bar at the top, the results card, sound, saving, and a stage to draw on.
+// A game calls K.game({...}) once. The stage has its own size (W x H) and always fits the screen; K.view says how much more can be seen.
+const C=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`,E=(x,y,a,b,f,e='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${e}/>`,
+ P=(d,f,s,w=0,e='')=>`<path d="${d}" fill="${f||'none'}"${s?` stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`:''} ${e}/>`,R=(x,y,w,h,f,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${e}/>`,G=(t,s)=>`<g transform="${t}">${s}</g>`;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,TAU=Math.PI*2,dist=(a,b,c,d)=>Math.hypot(a-c,b-d);
+// a dice cup that always falls the same way for the same number, so a daily puzzle is the same for everyone
+const dice=seed=>{let a=seed>>>0;const r=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};r.int=n=>Math.floor(r()*n);r.pick=l=>l[r.int(l.length)];r.mix=l=>{l=[...l];for(let i=l.length-1;i>0;i--){const j=r.int(i+1);[l[i],l[j]]=[l[j],l[i]]}return l};return r};
+const K=(()=>{
+ const $=id=>document.getElementById(id),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;let D,g,cv,ratio=1,then=0,on=false,bits=[],shakeT=0;
+ const view={s:1,x0:0,y0:0,x1:0,y1:0};
+ // ---- saving: one record for each game, and a short line for its island ----
+ const read=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};let data={};
+ const save=()=>put(D.key+'save',JSON.stringify(data)),label=t=>{put(D.key+'label',t);$('best').textContent=t};
+ // ---- sound, made on the spot ----
+ let ac,muted=false;const audio=()=>{if(!ac)try{ac=new(window.AudioContext||webkitAudioContext)()}catch(e){}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});return ac};
+ const tone=(f,d=.15,o={})=>{if(muted||!audio())return;const t=ac.currentTime+(o.at||0),n=ac.createOscillator(),v=ac.createGain();n.type=o.type||'triangle';n.frequency.setValueAtTime(f,t);if(o.to)n.frequency.exponentialRampToValueAtTime(o.to,t+d);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(o.vol||.16,t+.012);v.gain.exponentialRampToValueAtTime(.0008,t+d);n.connect(v).connect(ac.destination);n.start(t);n.stop(t+d+.03)};
+ const hiss=(d=.2,f=900,o={})=>{if(muted||!audio())return;const t=ac.currentTime+(o.at||0),n=ac.createBufferSource(),b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);n.buffer=b;const q=ac.createBiquadFilter(),v=ac.createGain();q.type=o.type||'lowpass';q.frequency.value=f;v.gain.value=o.vol||.2;n.connect(q).connect(v).connect(ac.destination);n.start(t)};
+ const tune=(l,step=.1,o={})=>l.forEach((f,i)=>f&&tone(f,o.d||.22,{...o,at:i*step}));
+ const snd={tone,hiss,tune,pop:()=>tone(420,.09,{to:760}),tick:()=>tone(900,.04,{vol:.07}),thud:()=>{tone(130,.18,{to:60,vol:.3});hiss(.09,500)},ding:()=>tune([880,1320],.07),coin:()=>tune([988,1319],.06,{type:'square',vol:.05}),win:()=>tune([523,659,784,1047,784,1047],.11),lose:()=>tune([392,370,349,220],.17,{type:'sawtooth',vol:.07,d:.24}),boing:()=>tone(160,.35,{to:520,type:'sine',vol:.25}),quack:()=>tune([330,280],.09,{type:'sawtooth',vol:.08,d:.1}),whoosh:()=>hiss(.28,1600,{type:'bandpass'}),parp:()=>tone(150,.4,{to:95,type:'sawtooth',vol:.12})};
+ // ---- the page ----
+ const icon={home:'<path d="M11 4 5 12l6 8M5 12h15"/>',on:'<path d="M4 9.5v5h4l5 4.5V5L8 9.5zM17 8.5q3 3.5 0 7M19.5 5.5q5 6.5 0 13"/>',off:'<path d="M4 9.5v5h4l5 4.5V5L8 9.5zM17 9l5 6M22 9l-5 6"/>'},svg=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${icon[n]}</svg>`;
+ function shell(){const c=D.colours;for(const[k,v]of Object.entries({bg:c.bg,ink:c.ink,card:c.card||'#fff',cardink:c.cardink||'#2a1a20'}))document.documentElement.style.setProperty('--'+k,v);
+  document.body.insertAdjacentHTML('afterbegin',`<section id="title"><img src="scene.webp" alt=""><div><h1>${D.name}</h1><p class="hook">${D.hook}</p><ul class="how">${D.how.map(h=>`<li>${h}</li>`).join('')}</ul><p class="best" id="best"></p><div class="go" id="go"></div><p class="up">Best with your phone held upright.</p></div></section>
+<section id="play" hidden><div id="hud"><button type="button" id="home" aria-label="Back to the start">${svg('home')}</button><div id="say" role="status"></div><div id="score"></div><button type="button" id="snd"></button></div><div id="field"><canvas id="cv" aria-label="${D.name}"></canvas></div><div id="bar"></div></section><section id="card" role="dialog" aria-modal="true" aria-labelledby="ch" hidden></section>`);
+  cv=$('cv');g=cv.getContext('2d');$('home').onclick=home;$('snd').onclick=()=>{muted=!muted;put(D.key+'sound',muted?'off':'on');face();snd.pop()};
+  const face=()=>{$('snd').innerHTML=svg(muted?'off':'on');$('snd').setAttribute('aria-label',muted?'Turn the sound on':'Turn the sound off')};muted=read(D.key+'sound')==='off';face();
+  $('go').append(...D.starts().map((b,i)=>button(b,i===0)))}
+ const button=(b,main)=>{const e=document.createElement('button');e.type='button';e.className='btn'+(main?' main':'');e.textContent=b.t;if(b.off)e.disabled=true;e.onclick=()=>{audio();b.go()};return e};
+ const bar=(l=[])=>{$('bar').replaceChildren(...l.map(b=>button(b,b.main)));size()};
+ const say=t=>{if($('say').textContent!==t)$('say').textContent=t},score=t=>{$('score').textContent=t};
+ function play(){$('card').hidden=true;$('title').hidden=true;$('play').hidden=false;size();if(!on){on=true;then=performance.now();requestAnimationFrame(tick)}}
+ function home(){on=false;bits=[];$('card').hidden=true;$('play').hidden=true;$('title').hidden=false;D.left&&D.left();$('go').replaceChildren(...D.starts().map((b,i)=>button(b,i===0)));$('go').firstChild.focus({preventScroll:true})}
+ // a results card: heading, words (may hold markup we wrote ourselves) and buttons
+ function card(h,html,l){const d=document.createElement('div');d.innerHTML=`<h2 id="ch">${h}</h2>${html}`;const go=document.createElement('div');go.className='go';go.append(...l.map((b,i)=>button({...b,go:()=>{$('card').hidden=true;b.go()}},i===0)));d.append(go);$('card').replaceChildren(d);$('card').hidden=false;go.firstChild.focus({preventScroll:true})}
+ // ---- the stage ----
+ function size(){if(!cv||$('play').hidden)return;const b=$('field').getBoundingClientRect();ratio=Math.min(2,devicePixelRatio||1);const w=Math.round(b.width*ratio),h=Math.round(b.height*ratio);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}if(D.fit)D.fit(b.width/b.height);const s=Math.min(b.width/D.W,b.height/D.H);Object.assign(view,{s,x0:-(b.width/s-D.W)/2,y0:-(b.height/s-D.H)/2});view.x1=D.W-view.x0;view.y1=D.H-view.y0;D.resized&&D.resized()}
+ const paint=()=>{const s=view.s*ratio,q=shakeT>0&&!calm?6*shakeT:0;g.setTransform(s,0,0,s,(-view.x0+Math.sin(shakeT*90)*q)*s,(-view.y0+Math.cos(shakeT*70)*q)*s);g.lineJoin=g.lineCap='round';D.draw(g);for(const b of bits){g.save();g.translate(b.x,b.y);g.rotate(b.a);g.globalAlpha=Math.min(1,b.t*2);if(b.txt){g.rotate(-b.a);text(b.txt,0,0,b.size,b.c,'center','#fff')}else{g.fillStyle=b.c;g.fillRect(-b.r,-b.r*.6,b.r*2,b.r*1.2)}g.restore()}};
+ function step(dt){D.update&&D.update(dt);shakeT=Math.max(0,shakeT-dt*2);for(const b of bits){b.t-=dt;b.vy+=b.w*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.va*dt}bits=bits.filter(b=>b.t>0)}
+ function tick(now){if(!on)return;let dt=Math.min(.1,(now-then)/1000)*K.speed;then=now;if(!K.frozen)for(;dt>0;dt-=1/60)step(Math.min(dt,1/60));paint();requestAnimationFrame(tick)}
+ const burst=(x,y,n=24,cs=['#f7bd3a','#e2474b','#57c9a4','#3a86c8','#fff'])=>{for(let i=0;i<(calm?6:n);i++){const a=Math.random()*TAU,v=80+Math.random()*260;bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-160,w:520,a:a,va:Math.random()*10-5,r:5+Math.random()*5,t:.8+Math.random()*.7,c:cs[i%cs.length]})}};
+ const float=(txt,x,y,c='#2a1a20',size=30)=>bits.push({txt,size,x,y,vx:0,vy:-55,w:0,a:0,va:0,t:1.4,c});
+ // words on the stage, kept inside the screen, with a rim so they read on anything
+ function text(t,x,y,size=26,c='#2a1a20',al='center',rim='',face='Atkinson',wt=700){g.font=`${wt} ${size}px ${face},sans-serif`;g.textAlign=al;g.textBaseline='middle';if(rim){g.lineWidth=size/4.5;g.strokeStyle=rim;g.strokeText(t,x,y)}g.fillStyle=c;g.fillText(t,x,y)}
+ const lines=(t,w,size,face='Atkinson',wt=700)=>{g.font=`${wt} ${size}px ${face},sans-serif`;const out=[];let l='';for(const word of t.split(' ')){const n=l?l+' '+word:word;if(g.measureText(n).width>w&&l){out.push(l);l=word}else l=n}out.push(l);return out};
+ // a speech bubble whose tail points at x,y; it stays on the stage
+ function bubble(t,x,y,o={}){const sz=o.size||24,L=lines(t,o.w||260,sz,'Hand',400),w=Math.max(...L.map(l=>g.measureText(l).width))+30,h=L.length*sz*1.12+20,bx=clamp(x-w/2,Math.max(6,view.x0+6),Math.min(D.W-6,view.x1-6)-w),by=y-h-16;g.fillStyle=o.bg||'#fff';g.beginPath();g.roundRect(bx,by,w,h,16);g.fill();g.beginPath();g.moveTo(clamp(x-9,bx+12,bx+w-30),by+h-1);g.lineTo(x,y);g.lineTo(clamp(x+9,bx+30,bx+w-12),by+h-1);g.fill();L.forEach((l,i)=>text(l,bx+w/2,by+10+sz*.56+i*sz*1.12,sz,o.c||'#2a1a20','center','','Hand',400));return{x:bx,y:by,w,h}}
+ // pictures written as SVG, drawn once at a good size and then stamped
+ const art={};const load=(name,w,h,svg,big=2)=>new Promise(ok=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=w*big;c.height=h*big;c.getContext('2d').drawImage(i,0,0,c.width,c.height);art[name]={c,w,h};ok()};i.onerror=()=>{console.error('picture '+name);ok()};i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w*big}" height="${h*big}" viewBox="0 0 ${w} ${h}">${svg}</svg>`)});
+ // stamp: x,y is where the picture's middle goes; o.foot puts its bottom there instead
+ const stamp=(name,x,y,o={})=>{const a=art[name];if(!a)return;g.save();g.translate(x,y);if(o.turn)g.rotate(o.turn);const s=o.s||1;g.scale((o.flip?-s:s)*(o.sx||1),s*(o.sy||1));if(o.alpha!=null)g.globalAlpha*=o.alpha;g.drawImage(a.c,-a.w/2,o.foot?-a.h:-a.h/2,a.w,a.h);g.restore()};
+ async function game(d){D=d;D.key='mini.'+d.id+'.';try{data=JSON.parse(read(D.key+'save'))||{}}catch(e){data={}}data={...structuredClone(d.fresh||{}),...data};K.data=data;K.stage=D;shell();
+  $('best').textContent=read(D.key+'label')||'';
+  const at=e=>{const b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)/view.s+view.x0,y:(e.clientY-b.top)/view.s+view.y0,id:e.pointerId}};let held=null;
+  cv.addEventListener('pointerdown',e=>{if(e.button)return;audio();if(!D.multi&&held!==null)return;held=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch(_){}D.down&&D.down(at(e))});
+  cv.addEventListener('pointermove',e=>{const p=at(e);if(held===e.pointerId||D.multi&&e.buttons)D.move&&D.move(p);else if(e.pointerType==='mouse')D.over&&D.over(p)});
+  const up=e=>{if(held===e.pointerId||D.multi){held=null;D.up&&D.up(at(e),e.type==='pointercancel')}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('play').hidden&&$('card').hidden)return home();if(!on||!$('card').hidden||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('button')&&(e.key===' '||e.key==='Enter'))return;if(D.key_&&D.key_(e.key,true,e.repeat))e.preventDefault()});addEventListener('keyup',e=>on&&D.key_&&D.key_(e.key,false));
+  addEventListener('resize',size);new ResizeObserver(size).observe($('field'));document.addEventListener('visibilitychange',()=>{then=performance.now();if(document.hidden&&ac)ac.suspend().catch(()=>{})});
+  await Promise.all([...Object.entries(d.art||{}).map(([n,a])=>load(n,...a)),...['400 20px Hand','700 20px Atkinson','400 20px Atkinson'].map(f=>document.fonts.load(f).catch(()=>{}))]);document.documentElement.dataset.ready='1'}
+ const today=()=>{const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,27))/864e5)};   // a whole number that goes up at midnight, wherever the player is
+ // the same words about a lady: he, his and him become she and her
+ const she=t=>t.replace(/\bHe\b/g,'She').replace(/\bhe\b/g,'she').replace(/\bHis\b/g,'Her').replace(/\b(his|him)\b/g,'her').replace(/\bhimself\b/g,'herself');
+ return{game,play,she,home,card,bar,say,score,save,label,snd,burst,float,text,lines,bubble,stamp,art,load,view,today,calm,step:s=>step(s),shake:(t=1)=>{shakeT=t},get g(){return g},point:c=>{g=c},data,frozen:false,speed:1,$}})();
+</script>
+<script>
+// The villagers, who turn up in more than one game. A head is drawn round 0,0 and is about 60 wide.
+const FOLK={sam:{n:'Old Sam',c:'#5b8f4d',skin:'#f6d3b4',lady:0},rosa:{n:'Rosa',c:'#f3c94b',skin:'#8d5a3a',lady:1},wilf:{n:'Wilf',c:'#3f7fae',skin:'#f3c9a3',lady:0},dora:{n:'Dora',c:'#2aa39a',skin:'#f3c9a3',lady:1},nettie:{n:'Nettie',c:'#c94b5e',skin:'#c98a5e',lady:1},bell:{n:'Captain Bell',c:'#2c3f6b',skin:'#e9b48c',lady:0},tom:{n:'Little Tom',c:'#ef8a3a',skin:'#f6d3b4',lady:0},mabel:{n:'Mabel',c:'#8f6bb5',skin:'#f3c9a3',lady:1},gus:{n:'Big Gus',c:'#7b5636',skin:'#8d5a3a',lady:0},ivy:{n:'Ivy',c:'#6fae5a',skin:'#c98a5e',lady:1}};
+const headOf=(id,mood='ok',o={})=>{const f=FOLK[id],d='#2a1a14',H={
+ sam:P('M-28 -4Q-33 -26 -18 -31Q0 -38 18 -31Q33 -26 28 -4Q18 -22 -28 -4Z','#d9d5cf'),rosa:C(0,-36,14,d)+P('M-28 -2Q-32 -34 0 -32Q32 -34 28 -2Q12 -22 -28 -2Z',d),wilf:P('M-29 -8Q-27 -36 0 -36Q29 -36 29 -8Z','#5a5147')+P('M-31 -8H40','','#4a4239',6),
+ dora:P('M-27 -6Q-31 -32 0 -31Q31 -32 27 -6Q14 -24 -27 -6Z','#c2571f')+P('M-28 -6Q-36 14 -30 30M28 -6Q36 14 30 30','','#c2571f',9)+(o.hat===false?'':E(0,-22,46,9,'#7a2f6b')+P('M-24 -22Q-22 -48 0 -48Q22 -48 24 -22Z','#8f3a7e')+P('M-24 -26Q0 -18 24 -26','','#f3c94b',6)+P('M18 -34Q34 -56 40 -40','','#fff',5)),
+ nettie:[[-27,-10],[-22,-24],[-9,-31],[7,-32],[21,-25],[28,-11]].map(([x,y])=>C(x,y,12,'#4a2a18')).join(''),bell:P('M-28 4Q-34 40 0 42Q34 40 28 4Q22 20 0 18Q-22 20 -28 4Z','#eceae4')+P('M-30 -14Q-32 -36 0 -36Q32 -36 30 -14Z','#fff')+R(-30,-18,60,9,'#2c3f6b')+P('M-26 -8Q0 0 26 -8L24 -10H-24Z','#1a2542')+C(0,-25,5,'#f3c94b'),
+ tom:P('M-27 -4Q-34 -34 -6 -32Q-2 -42 6 -33Q34 -34 27 -4Q18 -20 -27 -4Z','#e07a2c')+[[-15,9],[-10,13],[-19,14],[15,9],[10,13],[19,14]].map(([x,y])=>C(x,y,1.6,'#c98a5e')).join(''),mabel:[[-28,-4],[-26,-18],[-15,-29],[0,-33],[15,-29],[26,-18],[28,-4]].map(([x,y])=>C(x,y,11,'#f1eef5')).join(''),
+ gus:P('M-28 -2Q-32 46 0 46Q32 46 28 -2Q20 14 0 12Q-20 14 -28 -2Z','#3a2418'),ivy:P('M-28 26Q-38 -34 0 -34Q38 -34 28 26L20 20Q26 -14 8 -20Q-14 -18 -20 20Z','#e8c66a')}[id];
+ const behind=id==='ivy'?P('M-30 30Q-40 -34 0 -34Q40 -34 30 30Z','#d4ad4c'):id==='mabel'||id==='nettie'?'':'',brow={ok:'M-16 -11q7 -4 12 0M4 -11q5 -4 12 0',cross:'M-17 -14l13 6M17 -14l-13 6',love:'M-16 -13q6 -5 12 0M4 -13q6 -5 12 0',shock:'M-17 -17q6 -5 12 0M5 -17q6 -5 12 0',smug:'M-17 -14q7 -2 12 3M4 -11q5 -4 12 0'}[mood],
+ mouth={ok:P('M-8 13q8 6 16 0','','#7a3322',3),cross:P('M-8 17q8 -7 16 0','','#7a3322',3),love:P('M-9 11q9 10 18 0','','#7a3322',3)+C(-17,8,5,'#ef8f8f')+C(17,8,5,'#ef8f8f'),shock:E(0,16,5,7,'#7a3322'),smug:P('M-8 15q9 3 16 -5','','#7a3322',3)}[mood],eye=mood==='shock'?C(-10,-1,6,'#fff')+C(10,-1,6,'#fff')+C(-10,-1,2.6,d)+C(10,-1,2.6,d):C(-10,-1,3.3,d)+C(10,-1,3.3,d);
+ return behind+C(0,0,28,f.skin)+H+eye+P(brow,'',id==='sam'||id==='mabel'||id==='bell'?'#8d867c':'#4a2a18',3)+mouth+(id==='sam'?P('M0 8Q-10 2 -22 13Q-8 16 0 11Q8 16 22 13Q10 2 0 8Z','#d9d5cf'):'')+(id==='mabel'?C(-10,-1,9,'none','stroke="#6b4c8a" stroke-width="3"')+C(10,-1,9,'none','stroke="#6b4c8a" stroke-width="3"')+P('M-1 -1h2','','#6b4c8a',3):'')};
+// head and shoulders, for a picture 150 wide and 140 high
+const bustOf=(id,mood,o)=>G('translate(75,64) scale(1.12)',P('M-46 74Q-46 32 0 32Q46 32 46 74Z',FOLK[id].c)+R(-9,20,18,18,FOLK[id].skin)+headOf(id,mood,o));
+</script>
+<script>
+// Who Ate the Pie? Four neighbours each say one thing. Their habits tell you who is fibbing, and only one answer ever fits.
+{const W=600,H=880,HABIT={rosa:'Never fibs',wilf:'Always fibs',sam:'Fibs about food only',dora:'Fibs when her hat is on',nettie:'Fibs only if she did it',bell:'Fibs about himself only',tom:'Fibs only after dark',mabel:'Fibs if the one before did'},JOIN=['rosa','wilf','sam','dora','nettie','bell','tom','mabel'],
+ MEET={rosa:'She once handed in a biscuit.',wilf:'Ask him the time. It isn’t.',sam:'An honest man, until there’s cake.',dora:'It’s a very big hat. It gives her ideas.',nettie:'Good as gold, unless she isn’t.',bell:'He wrestled a whale. He says.',tom:'Lovely boy. Then the sun goes down.',mabel:'She just agrees, dear. (The numbers show who spoke first.)'};
+const FOOD=[['ate the pie','pie'],['had the last crumpet','pie'],['licked the wedding cake','cake'],['ate the prize cheese','cheese'],['drank all the gravy','pie'],['bit every single apple','apple'],['ate the vicar’s sandwich','cheese'],['iced a cake with toothpaste','cake']],OTHER=[['painted the goat blue','goat'],['let the geese into the library','goose'],['put a hat on the statue','hat'],['rang the church bell at 3 o’clock','bell'],['drove the tractor into the pond','tractor'],['taught the parrot that word','goose'],['swapped all the front doors','door'],['knitted the bus a jumper','hat']];
+const SORRY=['“Fine. It was me. I’d do it again.”','“It was worth it.”','“I was only looking after it.”','“You can’t prove… oh. You have.”','“I thought it was my birthday.”','“Who told you? It was the goat, wasn’t it.”'],HURT=['is very hurt, and has gone to tell everybody.','has started crying into a hanky. A big one.','says you can forget about the carrots this year.','has written to the newspaper about you.'];
+let wide=false;let cs,pick,phase,mode,t,tries,kind;const name=i=>FOLK[i].n;
+const lies=(c,i,by)=>{const p=c.who[i];return p==='rosa'?false:p==='wilf'?true:p==='sam'?c.food:p==='dora'?c.hat:p==='nettie'?by==='nettie':p==='bell'?c.said[i].self:p==='tom'?c.night:i===0?false:lies(c,i-1,by)};
+const hats=c=>c.who.filter(p=>p==='wilf'||p==='bell'||p==='dora'&&c.hat);
+const right=(c,i,by)=>{const s=c.said[i];return s.k==='did'?by===s.x:s.k==='not'?by!==s.x:s.k==='or'?by===s.x||by===s.y:s.k==='me'?by===c.who[i]:s.k==='notme'?by!==c.who[i]:s.k==='hat'?hats(c).includes(by):s.k==='nohat'?!hats(c).includes(by):s.k==='fib'?lies(c,c.who.indexOf(s.x),by):!lies(c,c.who.indexOf(s.x),by)};
+const fits=(c,by)=>c.who.every((p,i)=>right(c,i,by)===!lies(c,i,by));
+const speak=(c,i)=>{const s=c.said[i];return{did:()=>`It was ${name(s.x)}.`,not:()=>`It wasn’t ${name(s.x)}.`,or:()=>`It was ${name(s.x)} or ${name(s.y)}.`,me:()=>'It was me. Sorry.',notme:()=>'It wasn’t me.',hat:()=>'They were wearing a hat.',nohat:()=>'They had no hat on.',fib:()=>`${name(s.x)} is fibbing.`,true:()=>`${name(s.x)} is telling the truth.`}[s.k]()};
+function makeCase(seed,pool,size,fresh){const r=dice(seed);for(let go=0;go<20000;go++){const food=r()<.5,[what,pic]=r.pick(food?FOOD:OTHER);let who=r.mix(pool).slice(0,size);if(fresh&&!who.includes(fresh))who[r.int(size)]=fresh;const c={who,food,what,pic,hat:r()<.5,night:r()<.5,said:[]};
+ c.said=who.map((p,i)=>{const o=who.filter(q=>q!==p);let ks=['did','not','or','notme','fib','true','hat','nohat','me'];let k=r.pick(ks);if(p==='bell'&&r()<.5)k=r()<.7?'notme':'me';const x=r.pick(o),y=r.pick(o.filter(q=>q!==x));return{k,x,y,self:k==='me'||k==='notme'}});
+ const h=hats(c).length;if(c.said.some(s=>(s.k==='hat'||s.k==='nohat')&&(h===0||h===size)))continue;if(size>3&&c.said.some((s,i)=>who[i]==='rosa'&&s.k==='did'))continue;if(c.said.some((s,i)=>who[i]==='rosa'&&s.k==='me'))continue;
+ if(new Set(c.said.map((s,i)=>speak(c,i))).size<size)continue;if(size>3&&c.said.filter(s=>s.k==='fib'||s.k==='true').length>2)continue;const f=who.filter(q=>fits(c,q));if(f.length===1){c.by=f[0];return c}}}
+const known=n=>{const at=[0,0,0,2,4,6,8,11];return JOIN.filter((p,i)=>at[i]<=n)};
+function begin(m,n){mode=m;const day=m==='day',pool=day?JOIN:known(n),before=day||n===0?null:known(n-1),fresh=before&&pool.length>before.length?pool[pool.length-1]:null;cs=makeCase(day?K.today()*131+5:n*977+3,pool,day||n>2?4:3,fresh);cs.n=n;cs.fresh=fresh;pick=null;phase='ask';t=0;tries=0;K.play();bars();K.say(day?'Today’s mystery':'Mystery '+(n+1));K.score(K.data.streak?'★ '+K.data.streak:'');
+ if(fresh)K.card('Meet '+name(fresh),`<p>${HABIT[fresh]}.</p><p>${MEET[fresh]}</p>`,[{t:'How do you do',go(){}}])}
+const bars=()=>K.bar([{t:pick?'It was '+name(pick)+'!':'Tap whoever did it',main:!!pick,off:!pick||phase!=='ask',go:accuse}]);
+function accuse(){tries++;const d=K.data,f=FOLK[pick];if(pick!==cs.by){K.snd.lose();K.shake(.6);d.streak=0;K.save();K.score('');const p=pick;pick=null;bars();K.card('It wasn’t '+name(p),`<p>${name(p)} ${HURT[Math.floor(Math.random()*HURT.length)]}</p>`,[{t:'Look again',go(){}},{t:'Stop here',go:K.home}]);return}
+ phase='done';K.snd.win();const at=cs.who.indexOf(pick);K.burst(...spot(at),50);if(tries===1)d.streak++;if(mode==='day'){if(d.day!==K.today())d.days++;d.day=K.today()}else d.next=Math.max(d.next,cs.n+1);d.solved++;K.save();K.label('Solved '+d.solved+(d.streak>1?', '+d.streak+' in a row':''));bars();
+ setTimeout(()=>K.card('It was '+name(cs.by)+'!',`<p>${SORRY[Math.floor(Math.random()*SORRY.length)]}</p><ul>${cs.who.map((p,i)=>`<li><b>${name(p)}</b> ${lies(cs,i,cs.by)?'fibbed':'told the truth'}. ${HABIT[p]}.</li>`).join('')}</ul>`,[mode==='day'?{t:'Another mystery',go:()=>begin('more',d.next)}:{t:'Next mystery',go:()=>begin('more',cs.n+1)},{t:'Stop here',go:K.home}]),1300)}
+const spot=i=>wide?[600+(i-(cs.who.length-1)/2)*298,372]:cs.who.length===3?[[150,372],[450,372],[300,722]][i]:[[150,372],[450,372],[150,722],[450,722]][i];
+function draw(g){const v=K.view,n=cs.night;g.fillStyle=n?'#4a3a6b':'#f7bcc4';g.fillRect(v.x0,v.y0,v.x1-v.x0,v.y1-v.y0);g.fillStyle=n?'#5a4880':'#f4a9b4';g.fillRect(v.x0,wide?396:472,v.x1-v.x0,v.y1-v.y0);
+ const ink=n?'#fff':'#4a1024',o=wide?300:0;K.stamp(cs.pic,o+68,72,{s:1.05});const L=K.lines('Who '+cs.what+'?',350,38,'Marcellus',400);L.forEach((l,i)=>K.text(l,o+140,72+(i-(L.length-1)/2)*42,38,ink,'left','','Marcellus',400));
+ if(n)K.stamp('moon',o+560,46);else K.stamp('sun',o+560,46);K.text(n?'It’s dark':'It’s day',o+540,102,24,ink,'center','','Hand',400);
+ cs.who.forEach((p,i)=>{const[x,y]=spot(i),on=pick===p;g.fillStyle=on?'#fff3c4':n?'#ffffff1f':'#ffffff70';g.beginPath();g.roundRect(x-143,y-232,286,344,24);g.fill();if(on){g.strokeStyle='#4a1024';g.lineWidth=6;g.stroke()}
+  const c2=on||!n?'#4a1024':'#fff',mood=phase==='done'?(p===cs.by?'shock':'smug'):on?'shock':'ok';K.stamp(p+'-'+mood+(p==='dora'?(cs.hat?'':'-bare'):''),x,y-36+(phase==='done'&&p===cs.by?Math.abs(Math.sin(t*9))*-12:0),{s:1.06});K.bubble(speak(cs,i),x,y-108,{w:240,size:28});
+  K.text(name(p),x,y+58,28,c2);K.text(HABIT[p],x,y+88,26,c2,'center','','Hand',400);
+  if(cs.who.includes('mabel')){g.fillStyle='#4a1024';g.beginPath();g.arc(x-116,y+2,18,0,TAU);g.fill();K.text(String(i+1),x-116,y+3,24,'#fff')}})}
+const it=(s)=>[110,100,G('translate(55,50)',s)];
+K.game({id:'pie',name:'Who Ate the Pie?',hook:'Four neighbours. One of them did it.',how:['Everybody says one thing. Read it.','Look at each person’s habit to see if they’re fibbing.','Tap whoever did it. Only one answer ever fits.'],W,H,colours:{bg:'#f7bcc4',ink:'#4a1024',card:'#fff3c4',cardink:'#4a1024'},fresh:{next:0,streak:0,solved:0,day:-999,days:0},
+ art:{...Object.fromEntries(JOIN.flatMap(p=>['ok','shock','smug'].flatMap(m=>[[p+'-'+m,[150,140,bustOf(p,m)]],...(p==='dora'?[[p+'-'+m+'-bare',[150,140,bustOf(p,m,{hat:false})]]]:[])]))),
+  pie:it(E(0,20,50,16,'#e9eef0')+P('M-38 14Q-34 -14 0 -14Q34 -14 38 14Z','#d99a45')+P('M-38 14Q0 26 38 14','','#b8742c',7)+P('M-10 -4l6 8M4 -6l6 8M-22 2l5 7','','#8a4d1a',4)),cake:it(R(-34,-6,68,34,'#fff','rx="6"')+P('M-34 6q8 12 17 0t17 0t17 0t17 0','','#e98ab8',8)+R(-3,-30,6,24,'#6fb3d9')+P('M0 -44q8 9 0 14q-8 -5 0 -14','#f7bd3a')),cheese:it(P('M-40 18L34 -24L40 18Z','#ffd86b')+R(-40,16,80,16,'#f0b93a')+C(10,4,7,'#e0a52a')+C(-12,22,5,'#c98d1e')),
+  apple:it(P('M0 -14Q-36 -30 -34 6Q-28 38 0 32Q28 38 34 6Q36 -30 0 -14Z','#d8402f')+C(30,4,14,'#fff3dc')+P('M0 -14Q0 -30 10 -36','','#5b3420',5)),goat:it(P('M-34 34V4Q-34 -8 -20 -8H14L20 -28L38 -20L32 0L20 6V34M-20 6V34M8 6V34','#5f9fe0','#3a78bf',6)+P('M20 -28Q12 -42 2 -36','','#d9c9a0',5)+C(28,-16,2.6,'#201a1c')),goose:it(E(-6,16,32,19,'#fff')+P('M18 12Q30 -4 22 -30','','#fff',13)+C(22,-32,10,'#fff')+P('M30 -34l18 5l-18 4Z','#f0782c')+C(24,-34,2.4,'#201a1c')+P('M-10 34v10M4 34v10','','#f0782c',4)),
+  hat:it(E(0,20,48,10,'#7a2f6b')+P('M-26 20V-20Q0 -32 26 -20V20Z','#8f3a7e')+P('M-26 10Q0 20 26 10','','#f3c94b',8)),bell:it(P('M-30 22Q-20 14 -20 -8Q-18 -30 0 -30Q18 -30 20 -8Q20 14 30 22Z','#f0b429')+C(0,28,8,'#c98d1e')+P('M0 -30v-8','','#c98d1e',7)),tractor:it(R(-10,-10,44,24,'#d8402f')+P('M-34 -32H-6V14H-34Z','','#d8402f',7)+C(-22,20,20,'#33272a')+C(-22,20,8,'#f2c53d')+C(28,26,13,'#33272a')+C(28,26,5,'#f2c53d')+P('M-52 42q12 -9 26 0t26 0t26 0t26 0','','#6fb3d9',6)),door:it(R(-24,-38,48,78,'#3f7fae','rx="4"')+R(-15,-28,30,26,'#6ba4cc')+R(-15,6,30,24,'#6ba4cc')+C(16,4,4,'#f3c94b')),
+  moon:[60,60,P('M38 8A24 24 0 1 0 52 42A20 20 0 0 1 38 8Z','#fff3c4')],sun:[60,60,C(30,30,16,'#f7bd3a')+P('M30 4v6M30 50v6M4 30h6M50 30h6M12 12l4 4M44 44l4 4M48 12l-4 4M16 44l-4 4','','#f7bd3a',5)]},
+ starts:()=>{const d=K.data,n=d.next;return[{t:n?'Mystery '+(n+1):'Start asking questions',go:()=>begin('more',n)},d.day===K.today()?{t:'Today’s: solved',off:1,go(){}}:{t:'Today’s mystery',go:()=>begin('day',0)}]},
+ down:p=>{if(phase!=='ask')return;const i=cs.who.findIndex((q,i)=>{const[x,y]=spot(i);return Math.abs(p.x-x)<143&&p.y>y-232&&p.y<y+104});if(i>=0){pick=cs.who[i];K.snd.pop();bars()}},key_:(k,d)=>{if(!d||phase!=='ask'||!'1234'.includes(k)||!cs.who[k-1])return;pick=cs.who[k-1];K.snd.pop();bars();return true},fit:a=>{wide=a>1.25;K.stage.W=wide?1200:W;K.stage.H=wide?510:H},update:dt=>{t+=dt},draw});
+window.T={makeCase,fits,known,JOIN,get s(){return{cs,pick,phase,spots:cs.who.map((_,i)=>spot(i))}}}}
+</script>
+<script>// Added to each game by tools/build.py: the way back to the choosing screen, on the game's own title screen.
+// The Android app's Back button presses it too (#allgames).
+(()=>{const css=document.createElement('style');css.textContent=`#allgames{position:absolute;left:14px;top:max(14px,env(safe-area-inset-top));z-index:3;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:4px 18px 4px 14px;border-radius:24px;border:2px solid #ffe6a699;background:#10131fd9;color:#f4efe4;font:700 18px/1.1 'Atkinson Hyperlegible',system-ui,sans-serif;box-shadow:0 4px 10px #0008;cursor:pointer}
+#allgames:hover{background:#262a50}#allgames svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:560px){#allgames{min-height:44px;font-size:16px;padding:4px 14px 4px 10px;left:10px;top:max(8px,env(safe-area-inset-top))}}`;document.head.append(css);
+ const put=()=>{const t=document.getElementById('title');if(!t||t.querySelector('#allgames'))return;const b=document.createElement('button');b.id='allgames';b.type='button';b.innerHTML='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3 5 9l6 6"/></svg>All games';
+  b.addEventListener('click',e=>{e.stopPropagation();location.href='../index.html#pie'});t.prepend(b)};
+ new MutationObserver(put).observe(document.body,{childList:true,subtree:true});put()})();
+</script>
+</body></html>

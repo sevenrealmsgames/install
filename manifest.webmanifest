@@ -2,7 +2,7 @@
  "id": "./",
  "name": "Seven Realms",
  "short_name": "Seven Realms",
- "description": "Original match-three adventures: Treasures of the Nile, Drums of the Red Crag and Stars of the Homestead.",
+ "description": "Original games: Treasures of the Nile, Drums of the Red Crag and Stars of the Homestead, with 12 mini games.",
  "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
