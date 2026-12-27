@@ -1,0 +1,8 @@
+/* Small, soft sounds, made here and now: no sound files. */
+(function(){'use strict';let C=null,out=null;const A={on:true};
+const go=()=>{if(!A.on)return false;try{if(!C){C=new(window.AudioContext||window.webkitAudioContext)();out=C.createGain();out.gain.value=.5;out.connect(C.destination)}if(C.state==='suspended')C.resume();return true}catch(e){return false}};
+const note=(f,t,d,v=.16,type='sine')=>{const o=C.createOscillator(),g=C.createGain(),n=C.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.012);g.gain.exponentialRampToValueAtTime(.0005,n+d);o.connect(g);g.connect(out);o.start(n);o.stop(n+d+.05)};
+const bell=(f,t,v=.12)=>{note(f,t,1.9,v);note(f*2.76,t,.7,v*.3);note(f*.5,t,2.2,v*.45)};const S=[0,2,4,7,9,12,14,16,19,21,24];
+A.card=()=>{if(!go())return;const n=C.currentTime,b=C.createBuffer(1,C.sampleRate*.06,C.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**3;const s=C.createBufferSource(),f=C.createBiquadFilter(),g=C.createGain();f.type='bandpass';f.frequency.value=2300;f.Q.value=.7;g.gain.value=.35;s.buffer=b;s.connect(f);f.connect(g);g.connect(out);s.start(n)};
+A.meet=run=>{if(!go())return;note(392*2**(S[Math.min(run,S.length-1)]/12),.03,.55,.13,'triangle')};A.wish=()=>{if(!go())return;[0,4,7,12].forEach((s,i)=>note(523*2**(s/12),i*.09,.8,.13,'triangle'))};A.no=()=>{if(go())note(196,0,.22,.09,'triangle')};
+A.done=()=>{if(!go())return;[0,7,4,12].forEach((s,i)=>note(349*2**(s/12),i*.13,1,.11,'triangle'))};A.bells=()=>{if(!go())return;for(let k=0;k<3;k++)[659,587,523,440,392].forEach((f,i)=>bell(f,k*1.15+i*.21))};A.page=()=>A.card();window.Sound=A})();

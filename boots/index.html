@@ -207,13 +207,19 @@ K.game({id:'boots',name:'Boots of the Muddy Meadow',hook:'Village football, wher
   if(phase==='play'&&s>=0&&swaps>0){if(sel==null)sel=s;else{if(sel!==s){[S.l[s],S.l[sel]]=[S.l[sel],S.l[s]];swaps--;K.snd.boing();K.float('Swap!',(SPOT[s][1]+SPOT[sel][1])/2,(SPOT[s][2]+SPOT[sel][2])/2,'#33231a',36)}sel=null}sbar()}},update,draw});
 window.T={bench,match,step,EDGE,rel,IDS,GOES,village,fast(){K.frozen=false;tickT=0},get s(){return{phase,line,S:S&&{us:S.us,them:S.them,go:S.go,l:S.l},sel,swaps,game:K.data.game,rel:K.data.rel}}}}
 </script>
-<script>// Added to each game by tools/build.py: the way back to the choosing screen, on the game's own title screen.
+<script>// Added to each game by tools/build.py: the way back to the choosing screen, on the game's own title screen. A game without one says in realms.json
+// where the button goes ("back"), and there it looks like that game's own buttons.
 // The Android app's Back button presses it too (#allgames).
-(()=>{const css=document.createElement('style');css.textContent=`#allgames{position:absolute;left:14px;top:max(14px,env(safe-area-inset-top));z-index:3;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:4px 18px 4px 14px;border-radius:24px;border:2px solid #ffe6a699;background:#10131fd9;color:#f4efe4;font:700 18px/1.1 'Atkinson Hyperlegible',system-ui,sans-serif;box-shadow:0 4px 10px #0008;cursor:pointer}
+(()=>{const PLACE='#title',plain=PLACE!=='#title',css=document.createElement('style');css.textContent=`#allgames{position:absolute;left:14px;top:max(14px,env(safe-area-inset-top));z-index:3;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:4px 18px 4px 14px;border-radius:24px;border:2px solid #ffe6a699;background:#10131fd9;color:#f4efe4;font:700 18px/1.1 'Atkinson Hyperlegible',system-ui,sans-serif;box-shadow:0 4px 10px #0008;cursor:pointer}
 #allgames:hover{background:#262a50}#allgames svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:560px){#allgames{min-height:44px;font-size:16px;padding:4px 14px 4px 10px;left:10px;top:max(8px,env(safe-area-inset-top))}}`;document.head.append(css);
- const put=()=>{const t=document.getElementById('title');if(!t||t.querySelector('#allgames'))return;const b=document.createElement('button');b.id='allgames';b.type='button';b.innerHTML='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3 5 9l6 6"/></svg>All games';
-  b.addEventListener('click',e=>{e.stopPropagation();location.href='../index.html#boots'});t.prepend(b)};
+@media(max-width:560px){#allgames{min-height:44px;font-size:16px;padding:4px 14px 4px 10px;left:10px;top:max(8px,env(safe-area-inset-top))}}`;if(plain)css.textContent='#allgames svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;margin-right:8px;vertical-align:-2px}';document.head.append(css);
+ const put=()=>{const t=document.querySelector(PLACE);if(!t||t.querySelector('#allgames'))return;const b=document.createElement('button');b.id='allgames';b.type='button';b.innerHTML='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3 5 9l6 6"/></svg>All games';
+  b.addEventListener('click',e=>{e.stopPropagation();location.href='../index.html#boots'});plain?t.append(b):t.prepend(b)};
+ // The Android app's Back button: one step at a time, out of a card, out of a game that is being played, and only then to the choosing screen.
+ // (null: the big match-three games have their own steps, in the app itself)
+ window.sevenBack=()=>{const $=i=>document.getElementById(i),all=$('allgames');if(!all)return null;
+  if(plain){const page=$('sheet');if(page&&!page.hidden){const c=page.querySelector('[data-go=close]');(c||all).click()}else(document.body.dataset.screen==='table'?$('leave'):all).click();return'done'}
+  if(typeof K==='undefined'||!K.trophy)return null;const title=!$('title').hidden,card=$('card');if(!title)$('home').click();else if(!card.hidden)card.querySelector('.btn').click();else all.click();return'done'};
  new MutationObserver(put).observe(document.body,{childList:true,subtree:true});put()})();
 </script>
 </body></html>

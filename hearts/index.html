@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hearts of the Fifty-Two</title><meta name="description" content="Klondike, Spider, Pyramid, FreeCell and TriPeaks, where every card is somebody in your village.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Seven Realms Games"><meta property="og:title" content="Hearts of the Fifty-Two"><meta property="og:description" content="Klondike, Spider, Pyramid, FreeCell and TriPeaks, where every card is somebody in your village. Tap to play."><meta property="og:url" content="https://sevenrealmsgames.github.io/hearts/"><meta property="og:image" content="https://sevenrealmsgames.github.io/hearts/share.jpg"><meta property="og:image:width" content="600"><meta property="og:image:height" content="600"><meta name="twitter:card" content="summary_large_image">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hearts 52">
+<meta name="theme-color" content="#21463d"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css"></head>
+<body data-screen="home">
+<main id="app">
+ <section id="scene" aria-label="The village green"><div id="world"><img id="view" alt=""><div id="folk"></div></div>
+  <div id="plate"><b id="vname"></b><span id="when"></span></div><button id="menu" class="round" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <p id="line" role="status"></p></section>
+ <section id="home"><button class="gold" id="play"></button><button id="other" hidden>Choose another game</button><div class="pair"><button id="daily"></button><button id="event"></button></div><div class="pair"><button id="album">Family album</button><button id="mantel">The mantelpiece</button></div></section>
+ <section id="table" aria-label="The cards"><div id="cards"></div><div id="foot"><button id="undo">Undo</button><button id="hint">Hint</button><button id="again">Start again</button><button id="leave">Village</button></div><div id="wishes" aria-label="Today's wishes"></div></section>
+</main>
+<div id="sheet" hidden><div id="page" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<script src="js/rules.js"></script><script src="js/words.js"></script><script src="js/cast.js"></script><script src="js/life.js"></script><script src="js/sound.js"></script><script src="js/have.js"></script><script src="js/scene.js"></script><script src="js/deals.js"></script><script src="js/games.js"></script><script src="js/table.js"></script><script src="js/ui.js"></script>
+<script>// Added to each game by tools/build.py: the way back to the choosing screen, on the game's own title screen. A game without one says in realms.json
+// where the button goes ("back"), and there it looks like that game's own buttons.
+// The Android app's Back button presses it too (#allgames).
+(()=>{const PLACE='#home',plain=PLACE!=='#title',css=document.createElement('style');css.textContent=`#allgames{position:absolute;left:14px;top:max(14px,env(safe-area-inset-top));z-index:3;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:4px 18px 4px 14px;border-radius:24px;border:2px solid #ffe6a699;background:#10131fd9;color:#f4efe4;font:700 18px/1.1 'Atkinson Hyperlegible',system-ui,sans-serif;box-shadow:0 4px 10px #0008;cursor:pointer}
+#allgames:hover{background:#262a50}#allgames svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:560px){#allgames{min-height:44px;font-size:16px;padding:4px 14px 4px 10px;left:10px;top:max(8px,env(safe-area-inset-top))}}`;if(plain)css.textContent='#allgames svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;margin-right:8px;vertical-align:-2px}';document.head.append(css);
+ const put=()=>{const t=document.querySelector(PLACE);if(!t||t.querySelector('#allgames'))return;const b=document.createElement('button');b.id='allgames';b.type='button';b.innerHTML='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3 5 9l6 6"/></svg>All games';
+  b.addEventListener('click',e=>{e.stopPropagation();location.href='../index.html#hearts'});plain?t.append(b):t.prepend(b)};
+ // The Android app's Back button: one step at a time, out of a card, out of a game that is being played, and only then to the choosing screen.
+ // (null: the big match-three games have their own steps, in the app itself)
+ window.sevenBack=()=>{const $=i=>document.getElementById(i),all=$('allgames');if(!all)return null;
+  if(plain){const page=$('sheet');if(page&&!page.hidden){const c=page.querySelector('[data-go=close]');(c||all).click()}else(document.body.dataset.screen==='table'?$('leave'):all).click();return'done'}
+  if(typeof K==='undefined'||!K.trophy)return null;const title=!$('title').hidden,card=$('card');if(!title)$('home').click();else if(!card.hidden)card.querySelector('.btn').click();else all.click();return'done'};
+ new MutationObserver(put).observe(document.body,{childList:true,subtree:true});put()})();
+</script>
+</body></html>

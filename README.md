@@ -5,6 +5,7 @@ By Seven Realms Games. Choose a game and play it, or get the app: **https://seve
 - Treasures of the Nile
 - Drums of the Red Crag
 - Stars of the Homestead
+- Hearts of the Fifty-Two
 - Gold of the Sleeping Dragon (mini game)
 - Who Ate the Pie? (mini game)
 - Boots of the Muddy Meadow (mini game)

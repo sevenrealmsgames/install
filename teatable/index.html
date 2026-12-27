@@ -198,13 +198,19 @@ K.game({id:'teatable',name:'Tea Table Football',hook:'Flick football, until the 
  down:p=>{if(phase!=='turn'||turn===1&&!two||cat.come)return;sel=near(p);if(sel){aim=p;K.snd.tick()}},move:p=>{if(sel)aim=p},up:(p,cut)=>{if(!sel)return;const{a,p:q,v}=pull();if(cut||q<.05){sel=aim=null;return}flick(sel,Math.cos(a)*v,Math.sin(a)*v)},update,draw});
 window.T={roll,fixed,get s(){return{B:B.map(b=>[b.x,b.y,b.s]),ball:[ball.x,ball.y],turn,phase,score,won,cat:{...cat},n,things}},best(side){const out=[];const F=fixed(),up=side===0;for(let i=0;i<260;i++){const mine=B.filter(b=>b.s===side),b=mine[i%5],a=Math.atan2(ball.y-b.y+(Math.random()-.5)*34,ball.x-b.x+(Math.random()-.5)*34),p=.35+Math.random()*.65,all=[...B.map(o=>({...o})),{...ball}],me=all[B.indexOf(b)],q=all[10];me.vx=Math.cos(a)*p*1350;me.vy=Math.sin(a)*p*1350;let s=0,g=-1;while(s++<260){const l=roll(all,q,F,1/120);g=goalAt(q.y);if(g>=0||!l)break}out.push({x:b.x,y:b.y,a,p,v:g===(up?0:1)?1e4:g>=0?-1e4:(up?-1:1)*q.y})}return out.sort((x,y)=>y.v-x.v)[0]}}}
 </script>
-<script>// Added to each game by tools/build.py: the way back to the choosing screen, on the game's own title screen.
+<script>// Added to each game by tools/build.py: the way back to the choosing screen, on the game's own title screen. A game without one says in realms.json
+// where the button goes ("back"), and there it looks like that game's own buttons.
 // The Android app's Back button presses it too (#allgames).
-(()=>{const css=document.createElement('style');css.textContent=`#allgames{position:absolute;left:14px;top:max(14px,env(safe-area-inset-top));z-index:3;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:4px 18px 4px 14px;border-radius:24px;border:2px solid #ffe6a699;background:#10131fd9;color:#f4efe4;font:700 18px/1.1 'Atkinson Hyperlegible',system-ui,sans-serif;box-shadow:0 4px 10px #0008;cursor:pointer}
+(()=>{const PLACE='#title',plain=PLACE!=='#title',css=document.createElement('style');css.textContent=`#allgames{position:absolute;left:14px;top:max(14px,env(safe-area-inset-top));z-index:3;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:4px 18px 4px 14px;border-radius:24px;border:2px solid #ffe6a699;background:#10131fd9;color:#f4efe4;font:700 18px/1.1 'Atkinson Hyperlegible',system-ui,sans-serif;box-shadow:0 4px 10px #0008;cursor:pointer}
 #allgames:hover{background:#262a50}#allgames svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:560px){#allgames{min-height:44px;font-size:16px;padding:4px 14px 4px 10px;left:10px;top:max(8px,env(safe-area-inset-top))}}`;document.head.append(css);
- const put=()=>{const t=document.getElementById('title');if(!t||t.querySelector('#allgames'))return;const b=document.createElement('button');b.id='allgames';b.type='button';b.innerHTML='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3 5 9l6 6"/></svg>All games';
-  b.addEventListener('click',e=>{e.stopPropagation();location.href='../index.html#teatable'});t.prepend(b)};
+@media(max-width:560px){#allgames{min-height:44px;font-size:16px;padding:4px 14px 4px 10px;left:10px;top:max(8px,env(safe-area-inset-top))}}`;if(plain)css.textContent='#allgames svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;margin-right:8px;vertical-align:-2px}';document.head.append(css);
+ const put=()=>{const t=document.querySelector(PLACE);if(!t||t.querySelector('#allgames'))return;const b=document.createElement('button');b.id='allgames';b.type='button';b.innerHTML='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3 5 9l6 6"/></svg>All games';
+  b.addEventListener('click',e=>{e.stopPropagation();location.href='../index.html#teatable'});plain?t.append(b):t.prepend(b)};
+ // The Android app's Back button: one step at a time, out of a card, out of a game that is being played, and only then to the choosing screen.
+ // (null: the big match-three games have their own steps, in the app itself)
+ window.sevenBack=()=>{const $=i=>document.getElementById(i),all=$('allgames');if(!all)return null;
+  if(plain){const page=$('sheet');if(page&&!page.hidden){const c=page.querySelector('[data-go=close]');(c||all).click()}else(document.body.dataset.screen==='table'?$('leave'):all).click();return'done'}
+  if(typeof K==='undefined'||!K.trophy)return null;const title=!$('title').hidden,card=$('card');if(!title)$('home').click();else if(!card.hidden)card.querySelector('.btn').click();else all.click();return'done'};
  new MutationObserver(put).observe(document.body,{childList:true,subtree:true});put()})();
 </script>
 </body></html>
