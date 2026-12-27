@@ -41,6 +41,12 @@ h1,h2{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.04;margi
 #card>div{width:min(100%,520px);max-height:100%;overflow:auto;padding:26px 24px 22px;border-radius:24px;background:var(--card);color:var(--cardink);text-align:center}
 #card h2{font-size:clamp(30px,6vw,42px)}#card p{margin:12px 0 0;font-size:19px}#card .big{font-size:34px;font-weight:700}
 #card .go{justify-content:center}#card .btn{border-color:var(--cardink)}#card .btn.main{background:var(--cardink);color:var(--card)}#card :focus-visible{outline-color:var(--cardink)}
+#card>div{animation:come .28s cubic-bezier(.3,1.5,.5,1)}@keyframes come{from{transform:translateY(26px) scale(.94);opacity:0}}
+#title img{animation:rise .5s ease-out}@keyframes rise{from{transform:translateY(14px);opacity:0}}
+.btn{transition:transform .12s}.btn.small{font-size:16px;min-height:46px;padding:6px 16px;border-width:2px}
+#card .tro,#card .shelf li{display:flex;align-items:center;gap:12px;text-align:left}#card .tro{justify-content:center;margin-top:16px;padding:10px 14px;border-radius:16px;background:#f7bd3a;color:#33210a}
+#card .tro svg,.shelf svg{flex:none;width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.shelf li:not(.not) svg{fill:#f7bd3a}.shelf .not{opacity:.62}.shelf span{line-height:1.3;font-size:17px}
+#card .pic{display:block;width:min(100%,260px);margin:14px auto 0}
 #card ul{list-style:none;margin:12px 0 0;padding:0;text-align:left}#card li{padding:6px 0;border-top:2px solid #0002}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:760px),(max-aspect-ratio:1){
@@ -70,7 +76,7 @@ const K=(()=>{
  const tone=(f,d=.15,o={})=>{if(muted||!audio())return;const t=ac.currentTime+(o.at||0),n=ac.createOscillator(),v=ac.createGain();n.type=o.type||'triangle';n.frequency.setValueAtTime(f,t);if(o.to)n.frequency.exponentialRampToValueAtTime(o.to,t+d);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(o.vol||.16,t+.012);v.gain.exponentialRampToValueAtTime(.0008,t+d);n.connect(v).connect(ac.destination);n.start(t);n.stop(t+d+.03)};
  const hiss=(d=.2,f=900,o={})=>{if(muted||!audio())return;const t=ac.currentTime+(o.at||0),n=ac.createBufferSource(),b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);n.buffer=b;const q=ac.createBiquadFilter(),v=ac.createGain();q.type=o.type||'lowpass';q.frequency.value=f;v.gain.value=o.vol||.2;n.connect(q).connect(v).connect(ac.destination);n.start(t)};
  const tune=(l,step=.1,o={})=>l.forEach((f,i)=>f&&tone(f,o.d||.22,{...o,at:i*step}));
- const snd={tone,hiss,tune,pop:()=>tone(420,.09,{to:760}),tick:()=>tone(900,.04,{vol:.07}),thud:()=>{tone(130,.18,{to:60,vol:.3});hiss(.09,500)},ding:()=>tune([880,1320],.07),coin:()=>tune([988,1319],.06,{type:'square',vol:.05}),win:()=>tune([523,659,784,1047,784,1047],.11),lose:()=>tune([392,370,349,220],.17,{type:'sawtooth',vol:.07,d:.24}),boing:()=>tone(160,.35,{to:520,type:'sine',vol:.25}),quack:()=>tune([330,280],.09,{type:'sawtooth',vol:.08,d:.1}),whoosh:()=>hiss(.28,1600,{type:'bandpass'}),parp:()=>tone(150,.4,{to:95,type:'sawtooth',vol:.12})};
+ const snd={tone,hiss,tune,pop:()=>{const k=.92+Math.random()*.16;tone(420*k,.09,{to:760*k})},tick:()=>tone(900,.04,{vol:.07}),thud:()=>{tone(118+Math.random()*26,.18,{to:60,vol:.3});hiss(.09,500)},ding:()=>tune([880,1320],.07),coin:()=>tune([988,1319],.06,{type:'square',vol:.05}),win:()=>tune([523,659,784,1047,784,1047],.11),lose:()=>tune([392,370,349,220],.17,{type:'sawtooth',vol:.07,d:.24}),boing:()=>tone(160,.35,{to:520,type:'sine',vol:.25}),quack:()=>tune([330,280],.09,{type:'sawtooth',vol:.08,d:.1}),whoosh:()=>hiss(.28,1600,{type:'bandpass'}),parp:()=>tone(150,.4,{to:95,type:'sawtooth',vol:.12})};
  // ---- the page ----
  const icon={home:'<path d="M11 4 5 12l6 8M5 12h15"/>',on:'<path d="M4 9.5v5h4l5 4.5V5L8 9.5zM17 8.5q3 3.5 0 7M19.5 5.5q5 6.5 0 13"/>',off:'<path d="M4 9.5v5h4l5 4.5V5L8 9.5zM17 9l5 6M22 9l-5 6"/>'},svg=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${icon[n]}</svg>`;
  function shell(){const c=D.colours;for(const[k,v]of Object.entries({bg:c.bg,ink:c.ink,card:c.card||'#fff',cardink:c.cardink||'#2a1a20'}))document.documentElement.style.setProperty('--'+k,v);
@@ -78,14 +84,20 @@ const K=(()=>{
 <section id="play" hidden><div id="hud"><button type="button" id="home" aria-label="Back to the start">${svg('home')}</button><div id="say" role="status"></div><div id="score"></div><button type="button" id="snd"></button></div><div id="field"><canvas id="cv" aria-label="${D.name}"></canvas></div><div id="bar"></div></section><section id="card" role="dialog" aria-modal="true" aria-labelledby="ch" hidden></section>`);
   cv=$('cv');g=cv.getContext('2d');$('home').onclick=home;$('snd').onclick=()=>{muted=!muted;put(D.key+'sound',muted?'off':'on');face();snd.pop()};
   const face=()=>{$('snd').innerHTML=svg(muted?'off':'on');$('snd').setAttribute('aria-label',muted?'Turn the sound on':'Turn the sound off')};muted=read(D.key+'sound')==='off';face();
-  $('go').append(...D.starts().map((b,i)=>button(b,i===0)))}
- const button=(b,main)=>{const e=document.createElement('button');e.type='button';e.className='btn'+(main?' main':'');e.textContent=b.t;if(b.off)e.disabled=true;e.onclick=()=>{audio();b.go()};return e};
+  $('go').append(...opening())}
+ const button=(b,main)=>{const e=document.createElement('button');e.type='button';e.className='btn'+(main?' main':'');e.textContent=b.t;if(b.off)e.disabled=true;e.onclick=()=>{audio();b.go(e)};return e};
  const bar=(l=[])=>{$('bar').replaceChildren(...l.map(b=>button(b,b.main)));size()};
  const say=t=>{if($('say').textContent!==t)$('say').textContent=t},score=t=>{$('score').textContent=t};
  function play(){$('card').hidden=true;$('title').hidden=true;$('play').hidden=false;size();if(!on){on=true;then=performance.now();requestAnimationFrame(tick)}}
- function home(){on=false;bits=[];$('card').hidden=true;$('play').hidden=true;$('title').hidden=false;D.left&&D.left();$('go').replaceChildren(...D.starts().map((b,i)=>button(b,i===0)));$('go').firstChild.focus({preventScroll:true})}
+ function home(){on=false;bits=[];$('card').hidden=true;$('play').hidden=true;$('title').hidden=false;D.left&&D.left();$('go').replaceChildren(...opening());$('go').firstChild.focus({preventScroll:true})}
  // a results card: heading, words (may hold markup we wrote ourselves) and buttons
- function card(h,html,l){const d=document.createElement('div');d.innerHTML=`<h2 id="ch">${h}</h2>${html}`;const go=document.createElement('div');go.className='go';go.append(...l.map((b,i)=>button({...b,go:()=>{$('card').hidden=true;b.go()}},i===0)));d.append(go);$('card').replaceChildren(d);$('card').hidden=false;go.firstChild.focus({preventScroll:true})}
+ function card(h,html,l){const d=document.createElement('div');d.innerHTML=`<h2 id="ch">${h}</h2>${html}${fresh_.map(t=>`<p class="tro">${cup}<span>New trophy: <b>${t[1]}</b></span></p>`).join('')}`;if(fresh_.length)tune([784,988,1175,1568],.09,{vol:.09,at:.5});fresh_=[];const go=document.createElement('div');go.className='go';go.append(...l.map((b,i)=>button({...b,go:e=>{if(b.keep)return b.go(e);$('card').hidden=true;b.go()}},i===0)));d.append(go);$('card').replaceChildren(d);$('card').hidden=false;go.firstChild.focus({preventScroll:true})}
+ // ---- trophies: five for each game. A new one is told on the next card, so it never gets in the way of playing ----
+ let fresh_=[];const cup='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H3.5q0 4 4 4.5M17 6h3.5q0 4-4 4.5M12 15v3M8 20h8"/></svg>';
+ const trophy=id=>{const t=(D.trophies||[]).find(t=>t[0]===id);if(!t||(data.tro||=[]).includes(id))return;data.tro.push(id);save();fresh_.push(t)};
+ const shelf=()=>{const got=data.tro||[];card('Your trophies',`<ul class="shelf">${D.trophies.map(([id,n,how])=>`<li class="${got.includes(id)?'':'not'}">${cup}<span><b>${got.includes(id)?n:'Not yet'}</b><br>${how}</span></li>`).join('')}</ul>`,[{t:'Lovely',go(){}}])};
+ const opening=()=>{const l=D.starts().map((b,i)=>button(b,i===0));if(D.trophies){const b=button({t:'Trophies: '+(data.tro||[]).length+' of '+D.trophies.length,go:shelf});b.classList.add('small');l.push(b)}return l};
+ const send=(e,text)=>{const ok=()=>{e.textContent='Copied! Now paste it';snd.ding()};try{navigator.clipboard.writeText(text).then(ok,()=>{e.textContent='Couldn’t copy, sorry'})}catch(_){e.textContent='Couldn’t copy, sorry'}};
  // ---- the stage ----
  function size(){if(!cv||$('play').hidden)return;const b=$('field').getBoundingClientRect();ratio=Math.min(2,devicePixelRatio||1);const w=Math.round(b.width*ratio),h=Math.round(b.height*ratio);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}if(D.fit)D.fit(b.width/b.height);const s=Math.min(b.width/D.W,b.height/D.H);Object.assign(view,{s,x0:-(b.width/s-D.W)/2,y0:-(b.height/s-D.H)/2});view.x1=D.W-view.x0;view.y1=D.H-view.y0;D.resized&&D.resized()}
  const paint=()=>{const s=view.s*ratio,q=shakeT>0&&!calm?6*shakeT:0;g.setTransform(s,0,0,s,(-view.x0+Math.sin(shakeT*90)*q)*s,(-view.y0+Math.cos(shakeT*70)*q)*s);g.lineJoin=g.lineCap='round';D.draw(g);for(const b of bits){g.save();g.translate(b.x,b.y);g.rotate(b.a);g.globalAlpha=Math.min(1,b.t*2);if(b.txt){g.rotate(-b.a);text(b.txt,0,0,b.size,b.c,'center','#fff')}else{g.fillStyle=b.c;g.fillRect(-b.r,-b.r*.6,b.r*2,b.r*1.2)}g.restore()}};
@@ -114,7 +126,7 @@ const K=(()=>{
  const today=()=>{const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,27))/864e5)};   // a whole number that goes up at midnight, wherever the player is
  // the same words about a lady: he, his and him become she and her
  const she=t=>t.replace(/\bHe\b/g,'She').replace(/\bhe\b/g,'she').replace(/\bHis\b/g,'Her').replace(/\b(his|him)\b/g,'her').replace(/\bhimself\b/g,'herself');
- return{game,play,she,home,card,bar,say,score,save,label,snd,burst,float,text,lines,bubble,stamp,art,load,view,today,calm,step:s=>step(s),shake:(t=1)=>{shakeT=t},get g(){return g},point:c=>{g=c},data,frozen:false,speed:1,$}})();
+ return{game,play,she,trophy,send,home,card,bar,say,score,save,label,snd,burst,float,text,lines,bubble,stamp,art,load,view,today,calm,step:s=>step(s),shake:(t=1)=>{shakeT=t},get g(){return g},point:c=>{g=c},data,frozen:false,speed:1,$}})();
 </script>
 <script>
 // One Candle: look at the lit room, then cross it in the dark. The flame shivers beside a hole, so you are never quite lost.
@@ -129,19 +141,20 @@ function room(k){n=k;cols=Math.min(7,4+Math.floor((k+1)/3));rows=Math.min(9,5+Ma
   let straight=true;for(let y=0;y<rows;y++)if(holes.has(id(me.x,y)))straight=false;if(straight&&me.x===door[0])ok=false}while(!ok);
  hasKey=!key;goal={x:me.x,y:me.y};me.px=me.x;me.py=me.y;phase='look';look=left=3.6+holes.size*.22+(key?1:0)+(fake?1:0);t=0;trail=[id(me.x,me.y)];bat={x:-60,y:300,v:0};said='';fit();
  K.say('Room '+k+': '+ROOMS[(k-1)%ROOMS.length]);buttons()}
-function buttons(){K.score('🕯'.repeat(0)+lives+(lives===1?' candle':' candles'));K.bar([{t:phase==='look'?'I’m ready':'Look again (costs a candle)',off:phase!=='look'&&lives<2||phase==='fall'||phase==='won',go:()=>{if(phase==='look'){left=0}else if(phase==='dark'){lives--;relight(3.5)}}}])}
+let peek=null;   // now and then a pair of eyes blinks in a hole, which is a hint, if you happen to be looking
+function buttons(){K.score('🕯'.repeat(0)+lives+(lives===1?' candle':' candles'));K.bar([{t:phase==='look'?'I’m ready':'Look again (costs a candle)',off:phase!=='look'&&lives<2||phase==='fall'||phase==='won',go:()=>{if(phase==='look'){left=0}else if(phase==='dark'){lives--;K.data.looked=true;relight(3.5)}}}])}
 const relight=s=>{phase='look';look=left=s;K.snd.hiss(.4,1200);buttons()};
 function fit(){cell=Math.min((W-30)/cols,(H-TOP-20)/(rows+.7));ox=(W-cell*cols)/2;oy=TOP+cell*.62+(H-TOP-cell*(rows+.7))/2}
 const mid=(x,y)=>[ox+(x+.5)*cell,oy+(y+.5)*cell];
 function begin(k){lives=3;K.play();room(k)}
 function step(x,y){if(phase!=='dark'||Math.abs(x-me.x)+Math.abs(y-me.y)!==1||x<0||x>=cols||y>=rows)return;
  if(y<0)return;me.x=x;me.y=y;trail.push(id(x,y));K.snd.tone(200+Math.random()*30,.06,{vol:.1});
- if(holes.has(id(x,y))){phase='fall';fallT=0;K.snd.tone(900,1.1,{to:120,type:'sine',vol:.16});setTimeout(()=>K.snd.thud(),1100);lives--;buttons();return}
+ if(holes.has(id(x,y))){phase='fall';fallT=0;K.snd.tone(900,1.1,{to:120,type:'sine',vol:.16});setTimeout(()=>K.snd.thud(),1100);lives--;const d=K.data;d.falls=(d.falls||0)+1;if(d.falls>=12)K.trophy('holes');K.save();buttons();return}
  if(key&&!hasKey&&x===key[0]&&y===key[1]){hasKey=true;K.snd.ding();K.float('Got the key!',...mid(x,y),'#122b2e',30)}
- if(fake&&x===fake[0]&&y===0){if(said!=='fake'){said='fake';K.snd.boing();K.float('That door is a painting!',300,oy+cell*.2+60,'#7a1230',30);K.shake(.5)}}
- if(x===door[0]&&y===0){if(!hasKey){K.float('Locked. Find the key',300,oy+70,'#7a1230',30);K.snd.thud()}else{phase='won';fallT=0;K.snd.win();K.burst(...mid(x,y),40);const d=K.data;d.best=Math.max(d.best,n+1);K.save();K.label('Reached room '+d.best);buttons()}}
+ if(fake&&x===fake[0]&&y===0){if(said!=='fake'){said='fake';K.trophy('paint');K.snd.boing();K.float('That door is a painting!',300,oy+cell*.2+60,'#7a1230',30);K.shake(.5)}}
+ if(x===door[0]&&y===0){if(!hasKey){K.float('Locked. Find the key',300,oy+70,'#7a1230',30);K.snd.thud()}else{phase='won';fallT=0;K.snd.win();K.burst(...mid(x,y),40);const d=K.data;d.best=Math.max(d.best,n+1);if(n>=5)K.trophy('five');if(n>=10)K.trophy('ten');if(n>=15)K.trophy('fifteen');K.save();K.label('Reached room '+d.best);buttons()}}
  else if(near(x,y).some(m=>holes.has(id(...m))))K.snd.hiss(.18,500,{vol:.1})}
-function update(dt){t+=dt;me.px+=(me.x-me.px)*Math.min(1,dt*16);me.py+=(me.y-me.py)*Math.min(1,dt*16);if(phase==='look'){left-=dt;if(left<=0){phase='dark';K.snd.whoosh();buttons()}}
+function update(dt){t+=dt;if(phase==='dark'){if(peek){peek.t-=dt;if(peek.t<0)peek=null}else if(Math.random()<dt*.32){const l=[...holes];peek={at:l[Math.floor(Math.random()*l.length)].split(',').map(Number),t:1.1}}}else peek=null;me.px+=(me.x-me.px)*Math.min(1,dt*16);me.py+=(me.y-me.py)*Math.min(1,dt*16);if(phase==='look'){left-=dt;if(left<=0){phase='dark';K.snd.whoosh();buttons()}}
  else if(phase==='dark'&&drag){const cx=Math.floor((drag.x-ox)/cell),cy=clamp(Math.floor((drag.y-oy)/cell),0,rows-1);drag.wait-=dt;if((cx!==me.x||cy!==me.y)&&drag.wait<=0){const dx=cx-me.x,dy=cy-me.y;if(Math.abs(dx)+Math.abs(dy)===1&&cx>=0&&cx<cols){step(cx,cy);drag.wait=.09}else if(drag.moved&&Math.abs(dx)+Math.abs(dy)===2&&dx&&dy){/* a corner cut by a quick finger: wait for it to come straight */}}}
  else if(phase==='fall'){fallT+=dt;if(fallT>1.7){if(lives<=0){phase='over';const d=K.data;K.snd.lose();K.card('Out of candles',`<p>${FALLS[Math.floor(Math.random()*FALLS.length)]}</p><p class="big">Room ${n}</p><p>${n>=d.best?'As deep as you’ve ever been.':'Your deepest is room '+d.best+'.'}</p>`,[{t:'Go back down',go:()=>begin(Math.max(1,n-1))},{t:'Stop here',go:K.home}])}else{K.float(FALLS[Math.floor(Math.random()*FALLS.length)].split('. ')[0],300,TOP+10,'#7a1230',22);const s=trail[0].split(',').map(Number);me.x=me.px=s[0];me.y=me.py=s[1];trail=[trail[0]];hasKey=!key;said='';drag=null;relight(2.6)}}}
  else if(phase==='won'){fallT+=dt;if(fallT>1.2){if(n%4===0&&lives<3){lives++;K.float('You found a spare candle',300,300,'#122b2e',30)}room(n+1)}}
@@ -153,6 +166,7 @@ function draw(g){const v=K.view;g.fillStyle='#0a1b1d';g.fillRect(v.x0,v.y0,v.x1-
  if(phase==='dark')for(const k of trail){const[x,y]=k.split(',').map(Number);g.fillStyle='#2f5a58';g.beginPath();g.roundRect(ox+x*cell+3,oy+y*cell+3,cell-6,cell-6,9);g.fill()}
  doorAt(g,door[0],Math.max(lit,.62),false);if(fake)doorAt(g,fake[0],Math.max(lit,.62),lit>.1);
  if(key&&!hasKey){g.globalAlpha=Math.max(lit,.0);K.stamp('key',...mid(...key),{s:cell/100});g.globalAlpha=1}
+ if(peek){const[x,y]=mid(...peek.at),b=Math.min(1,peek.t*5,(1.1-peek.t)*5),sq=peek.t>.5&&peek.t<.6?.1:1;g.fillStyle=`rgba(255,240,196,${.9*b})`;for(const q of[-1,1]){g.beginPath();g.ellipse(x+q*cell*.13,y,cell*.075,cell*.095*sq,0,0,TAU);g.fill()}g.fillStyle='#0a1b1d';if(sq===1)for(const q of[-1,1]){g.beginPath();g.arc(x+q*cell*.13+Math.sin(t*2)*2,y,cell*.035,0,TAU);g.fill()}}
  const[mx,my]=mid(me.px,me.py),risk=phase==='dark'&&near(me.x,me.y).some(m=>holes.has(id(...m)));if(phase!=='look'){const r=cell*(1.05+Math.sin(t*(risk?31:5))*(risk?.13:.03)),G2=g.createRadialGradient(mx,my,4,mx,my,r);G2.addColorStop(0,'rgba(255,214,180,.62)');G2.addColorStop(.6,'rgba(255,157,122,.22)');G2.addColorStop(1,'rgba(255,157,122,0)');g.fillStyle=G2;g.beginPath();g.arc(mx,my,r,0,TAU);g.fill()}
  const f=phase==='fall'||phase==='over'?Math.min(1,fallT*1.1):0;K.stamp('hero',mx,my+cell*.36,{foot:true,s:cell/104*(1-f*.95),turn:f*7});if(phase==='look'||phase==='dark'){const fx=mx+cell*.3,fy=my-cell*.24,q=risk?Math.sin(t*38)*5:Math.sin(t*7)*1.5;g.fillStyle='#fff0c4';g.beginPath();g.moveTo(fx-6,fy);g.quadraticCurveTo(fx-9+q,fy-14,fx+q*1.6,fy-(risk?20:26));g.quadraticCurveTo(fx+9+q,fy-14,fx+6,fy);g.fill()}
  if(n>2&&bat.x>-70)K.stamp('bat',bat.x,bat.y,{sy:.7+.3*Math.sin(t*22),alpha:.7});
@@ -160,9 +174,10 @@ function draw(g){const v=K.view;g.fillStyle='#0a1b1d';g.fillRect(v.x0,v.y0,v.x1-
  if(phase==='look'){g.fillStyle='#ffffff22';g.fillRect(60,TOP-8,480,8);g.fillStyle='#ffb48f';g.fillRect(60,TOP-8,480*Math.max(0,left/look),8)}}
 K.game({id:'candle',name:'One Candle',hook:'See the room. Then it goes dark.',how:['Remember where the holes are while the room is lit.','Then walk to the door: drag your finger, tap the next square, or use the arrow keys.','If your flame shivers, there’s a hole right beside you.'],W,H,colours:{bg:'#122b2e',ink:'#fbe9e0',card:'#ffe2d2',cardink:'#2b1518'},fresh:{best:1},
  art:{hero:[100,110,P('M18 108Q12 44 48 42Q84 44 78 108Z','#a8324a')+C(48,30,23,'#f3c9a3')+P('M22 32Q22 0 50 2Q78 2 74 32Q48 14 22 32Z','#a8324a')+C(44,32,3,'#201a1c')+C(58,32,3,'#201a1c')+P('M46 42q5 4 10 0','','#7a3322',2.6)+P('M66 66L82 54','','#a8324a',12)+R(76,34,11,26,'#fff')],key:[90,60,C(24,30,15,'none','stroke="#ffd23e" stroke-width="9"')+P('M40 30H80M66 30v14M78 30v12','','#ffd23e',9)],bat:[110,50,P('M55 20Q40 0 4 6Q20 16 20 34Q36 24 46 36L55 44L64 36Q74 24 90 34Q90 16 106 6Q70 0 55 20Z','#4d7270')+C(50,22,2.5,'#fff')+C(60,22,2.5,'#fff')]},
+ trophies:[['five','Mildly Perilous','Get through room 5'],['ten','Downright Perilous','Get through room 10'],['fifteen','What Are You Doing Down Here','Get through room 15'],['paint','Art Lover','Walk into the painted door'],['holes','I Know These Holes','Fall down twelve of them']],
  starts:()=>[{t:'Go in',go:()=>begin(1)},...(K.data.best>3?[{t:'Start from room '+(K.data.best-2),go:()=>begin(K.data.best-2)}]:[])],
  down:p=>{if(phase==='dark')drag={...p,wait:0}},move:p=>{if(drag){drag.x=p.x;drag.y=p.y;drag.moved=true}},up:()=>{drag=null},key_:(k,d)=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k];if(!m)return;if(d)step(me.x+m[0],me.y+m[1]);return true},update,draw});
-window.T={get s(){return{n,cols,rows,holes:[...holes],me:[me.x,me.y],door,fake,key,hasKey,phase,lives,left,cell,ox,oy}}}}
+window.T={peek:()=>!!peek,get s(){return{n,cols,rows,holes:[...holes],me:[me.x,me.y],door,fake,key,hasKey,phase,lives,left,cell,ox,oy}}}}
 </script>
 <script>// Added to each game by tools/build.py: the way back to the choosing screen, on the game's own title screen.
 // The Android app's Back button presses it too (#allgames).
